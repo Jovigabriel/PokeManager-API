@@ -1,21 +1,28 @@
-import { randomUUID } from 'crypto';
+import { randomUUID } from 'node:crypto';
 
-import { CreateTrainerDTO } from '@application/dtos/createTrainerDto';
-import { ConflictError } from '@domain/errors/conflict.error';
 import { Trainer } from '@domain/entities/trainer';
+import { AppError } from '@domain/errors/app.error';
 import { ITrainerRepository } from '@domain/repositories/trainer-repository';
+
+interface CreateTrainerInput {
+  name: string;
+  email: string;
+  city: string;
+  passwordHash: string;
+}
 
 export class CreateTrainerUseCase {
   constructor(private trainerRepository: ITrainerRepository) {}
 
-  async execute(data: CreateTrainerDTO): Promise<Trainer> {
+  async execute(data: CreateTrainerInput): Promise<Trainer> {
     const trainerAlreadyExists = await this.trainerRepository.findByEmail(
       data.email,
     );
 
     if (trainerAlreadyExists) {
-      throw new ConflictError(
-        'Já existe um treinador cadastrado com este e-mail.',
+      throw new AppError(
+        'Já existe um Treinador cadastrado com este e-mail.',
+        409,
       );
     }
 
@@ -24,6 +31,8 @@ export class CreateTrainerUseCase {
       name: data.name,
       email: data.email,
       city: data.city,
+      passwordHash: data.passwordHash,
+      role: 'TRAINER',
     });
 
     await this.trainerRepository.create(trainer);

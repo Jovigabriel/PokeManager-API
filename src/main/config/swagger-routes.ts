@@ -2,6 +2,10 @@ import { Router } from 'express';
 
 const swaggerRoutes = Router();
 
+/* =========================================================
+   POKEMONS
+========================================================= */
+
 swaggerRoutes.get('/api/v1/pokemons', (_req, _res) => {
   /*
     #swagger.tags = ['Pokemons']
@@ -9,28 +13,28 @@ swaggerRoutes.get('/api/v1/pokemons', (_req, _res) => {
     #swagger.description = 'Lista os Pokémons cadastrados com paginação e filtro opcional por tipo.'
 
     #swagger.parameters['page'] = {
-  in: 'query',
-  description: 'Número da página',
-  required: false,
-  type: 'integer',
-  example: 1
-}
+      in: 'query',
+      description: 'Número da página',
+      required: false,
+      type: 'integer',
+      example: 1
+    }
 
-#swagger.parameters['limit'] = {
-  in: 'query',
-  description: 'Quantidade de Pokémons por página',
-  required: false,
-  type: 'integer',
-  example: 10
-}
+    #swagger.parameters['limit'] = {
+      in: 'query',
+      description: 'Quantidade de Pokémons por página',
+      required: false,
+      type: 'integer',
+      example: 10
+    }
 
-#swagger.parameters['type'] = {
-  in: 'query',
-  description: 'Filtra os Pokémons pelo tipo',
-  required: false,
-  type: 'string',
-  example: 'electric'
-}
+    #swagger.parameters['type'] = {
+      in: 'query',
+      description: 'Filtra os Pokémons pelo tipo',
+      required: false,
+      type: 'string',
+      example: 'electric'
+    }
 
     #swagger.responses[200] = {
       description: 'Lista de Pokémons retornada com sucesso'
@@ -50,57 +54,12 @@ swaggerRoutes.get('/api/v1/pokemons/:id', (_req, _res) => {
     #swagger.parameters['id'] = {
       in: 'path',
       required: true,
-      description: 'ID do Pokémon'
+      description: 'ID do Pokémon',
+      type: 'string'
     }
 
     #swagger.responses[200] = {
       description: 'Pokémon encontrado com sucesso'
-    }
-
-    #swagger.responses[404] = {
-      description: 'Pokémon não encontrado'
-    }
-  */
-});
-
-swaggerRoutes.patch('/api/v1/pokemons/:id/level', (_req, _res) => {
-  /*
-    #swagger.tags = ['Pokemons']
-    #swagger.summary = 'Atualizar nível do Pokémon'
-    #swagger.description = 'Atualiza apenas o nível de um Pokémon específico.'
-
-    #swagger.parameters['id'] = {
-      in: 'path',
-      description: 'ID do Pokémon',
-      required: true,
-      type: 'string',
-      example: '25'
-    }
-
-    #swagger.requestBody = {
-      required: true,
-      content: {
-        "application/json": {
-          schema: {
-            type: "object",
-            required: ["level"],
-            properties: {
-              level: {
-                type: "integer",
-                example: 10
-              }
-            }
-          }
-        }
-      }
-    }
-
-    #swagger.responses[200] = {
-      description: 'Nível atualizado com sucesso'
-    }
-
-    #swagger.responses[400] = {
-      description: 'Nível inválido'
     }
 
     #swagger.responses[404] = {
@@ -120,6 +79,16 @@ swaggerRoutes.post('/api/v1/pokemons', (_req, _res) => {
         "application/json": {
           schema: {
             $ref: "#/components/schemas/CreatePokemonDTO"
+          },
+          example: {
+            id: "550e8400-e29b-41d4-a716-446655440000",
+            name: "pikachu",
+            image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",
+            hp: 35,
+            attack: 55,
+            defense: 40,
+            types: ["electric"],
+            trainerId: null
           }
         }
       }
@@ -143,7 +112,8 @@ swaggerRoutes.put('/api/v1/pokemons/:id', (_req, _res) => {
     #swagger.parameters['id'] = {
       in: 'path',
       required: true,
-      description: 'ID do Pokémon'
+      description: 'ID do Pokémon',
+      type: 'string'
     }
 
     #swagger.requestBody = {
@@ -152,6 +122,15 @@ swaggerRoutes.put('/api/v1/pokemons/:id', (_req, _res) => {
         "application/json": {
           schema: {
             $ref: "#/components/schemas/UpdatePokemonDTO"
+          },
+          example: {
+            name: "pikachu",
+            image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",
+            hp: 40,
+            attack: 60,
+            defense: 45,
+            types: ["electric"],
+            trainerId: null
           }
         }
       }
@@ -159,6 +138,57 @@ swaggerRoutes.put('/api/v1/pokemons/:id', (_req, _res) => {
 
     #swagger.responses[200] = {
       description: 'Pokémon atualizado com sucesso'
+    }
+
+    #swagger.responses[400] = {
+      description: 'Dados inválidos'
+    }
+
+    #swagger.responses[404] = {
+      description: 'Pokémon não encontrado'
+    }
+  */
+});
+
+swaggerRoutes.patch('/api/v1/pokemons/:id/level', (_req, _res) => {
+  /*
+    #swagger.tags = ['Pokemons']
+    #swagger.summary = 'Atualizar nível do Pokémon'
+    #swagger.description = 'Atualiza apenas o nível de um Pokémon específico.'
+
+    #swagger.parameters['id'] = {
+      in: 'path',
+      required: true,
+      description: 'ID do Pokémon',
+      type: 'string'
+    }
+
+    #swagger.requestBody = {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: ["level"],
+            properties: {
+              level: {
+                type: "integer"
+              }
+            }
+          },
+          example: {
+            level: 10
+          }
+        }
+      }
+    }
+
+    #swagger.responses[200] = {
+      description: 'Nível atualizado com sucesso'
+    }
+
+    #swagger.responses[400] = {
+      description: 'Nível inválido'
     }
 
     #swagger.responses[404] = {
@@ -175,7 +205,8 @@ swaggerRoutes.delete('/api/v1/pokemons/:id', (_req, _res) => {
     #swagger.parameters['id'] = {
       in: 'path',
       required: true,
-      description: 'ID do Pokémon'
+      description: 'ID do Pokémon',
+      type: 'string'
     }
 
     #swagger.responses[204] = {
@@ -188,11 +219,15 @@ swaggerRoutes.delete('/api/v1/pokemons/:id', (_req, _res) => {
   */
 });
 
+/* =========================================================
+   POKEDEX
+========================================================= */
+
 swaggerRoutes.get('/api/v1/pokedex/search', (_req, _res) => {
   /*
     #swagger.tags = ['Pokedex']
-    #swagger.summary = 'Buscar Pokémon na PokéAPI'
-    #swagger.description = 'Busca um Pokémon pelo nome diretamente na PokéAPI.'
+    #swagger.summary = 'Buscar Pokémon'
+    #swagger.description = 'Busca um Pokémon pelo nome utilizando o gateway configurado. Pode utilizar a PokéAPI externa ou o fallback local.'
 
     #swagger.parameters['name'] = {
       in: 'query',
@@ -200,7 +235,7 @@ swaggerRoutes.get('/api/v1/pokedex/search', (_req, _res) => {
       description: 'Nome do Pokémon',
       type: 'string',
       example: 'pikachu'
-  }
+    }
 
     #swagger.responses[200] = {
       description: 'Pokémon encontrado com sucesso'
@@ -211,29 +246,44 @@ swaggerRoutes.get('/api/v1/pokedex/search', (_req, _res) => {
     }
 
     #swagger.responses[404] = {
-      description: 'Pokémon não encontrado na PokéAPI'
+      description: 'Pokémon não encontrado'
+    }
+
+    #swagger.responses[503] = {
+      description: 'PokéAPI indisponível ou timeout do serviço externo'
     }
   */
 });
 
-swaggerRoutes.post('/api/v1/trainers', (_req, _res) => {
+/* =========================================================
+   AUTH
+========================================================= */
+
+swaggerRoutes.post('/api/v1/auth/register', (_req, _res) => {
   /*
-    #swagger.tags = ['Trainers']
+    #swagger.tags = ['Auth']
     #swagger.summary = 'Cadastrar treinador'
+    #swagger.description = 'Cria uma conta de treinador. A senha é armazenada utilizando hash seguro.'
 
     #swagger.requestBody = {
       required: true,
       content: {
         "application/json": {
           schema: {
-            $ref: "#/components/schemas/CreateTrainerDTO"
+            $ref: "#/components/schemas/RegisterTrainerDTO"
+          },
+          example: {
+            name: "Ash Ketchum",
+            email: "ash@email.com",
+            city: "Pallet",
+            password: "pikachu123"
           }
         }
       }
     }
 
     #swagger.responses[201] = {
-      description: 'Treinador criado com sucesso'
+      description: 'Treinador cadastrado com sucesso'
     }
 
     #swagger.responses[400] = {
@@ -246,16 +296,225 @@ swaggerRoutes.post('/api/v1/trainers', (_req, _res) => {
   */
 });
 
+swaggerRoutes.post('/api/v1/auth/login', (_req, _res) => {
+  /*
+    #swagger.tags = ['Auth']
+    #swagger.summary = 'Autenticar treinador'
+    #swagger.description = 'Valida e-mail e senha, retorna um Access Token JWT e armazena o Refresh Token em cookie HttpOnly.'
+
+    #swagger.requestBody = {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            $ref: "#/components/schemas/LoginDTO"
+          },
+          example: {
+            email: "ash@email.com",
+            password: "pikachu123"
+          }
+        }
+      }
+    }
+
+    #swagger.responses[200] = {
+      description: 'Login realizado com sucesso',
+      content: {
+        "application/json": {
+          schema: {
+            $ref: "#/components/schemas/AccessTokenResponse"
+          }
+        }
+      }
+    }
+
+    #swagger.responses[400] = {
+      description: 'Dados inválidos'
+    }
+
+    #swagger.responses[401] = {
+      description: 'Credenciais inválidas'
+    }
+
+    #swagger.responses[429] = {
+      description: 'Muitas tentativas de autenticação'
+    }
+  */
+});
+
+swaggerRoutes.post('/api/v1/auth/refresh-token', (_req, _res) => {
+  /*
+    #swagger.tags = ['Auth']
+    #swagger.summary = 'Renovar Access Token'
+    #swagger.description = 'Utiliza o Refresh Token armazenado em cookie HttpOnly. O Refresh Token utilizado é invalidado e substituído por um novo.'
+
+    #swagger.responses[200] = {
+      description: 'Access Token renovado com sucesso',
+      content: {
+        "application/json": {
+          schema: {
+            $ref: "#/components/schemas/AccessTokenResponse"
+          }
+        }
+      }
+    }
+
+    #swagger.responses[401] = {
+      description: 'Refresh Token ausente, inválido ou expirado'
+    }
+  */
+});
+
+swaggerRoutes.get('/api/v1/auth/me', (_req, _res) => {
+  /*
+    #swagger.tags = ['Auth']
+    #swagger.summary = 'Obter treinador autenticado'
+    #swagger.description = 'Retorna os dados do treinador identificado pelo Access Token JWT.'
+
+    #swagger.security = [{
+      "bearerAuth": []
+    }]
+
+    #swagger.responses[200] = {
+      description: 'Treinador autenticado retornado com sucesso',
+      content: {
+        "application/json": {
+          schema: {
+            $ref: "#/components/schemas/Trainer"
+          }
+        }
+      }
+    }
+
+    #swagger.responses[401] = {
+      description: 'Token ausente, inválido, expirado ou revogado'
+    }
+
+    #swagger.responses[404] = {
+      description: 'Treinador não encontrado'
+    }
+  */
+});
+
+swaggerRoutes.post('/api/v1/auth/logout', (_req, _res) => {
+  /*
+    #swagger.tags = ['Auth']
+    #swagger.security = [{
+  "bearerAuth": []
+}]
+    #swagger.summary = 'Encerrar sessão'
+    #swagger.description = 'Invalida o Refresh Token, remove o cookie HttpOnly e revoga o Access Token atual quando ele é enviado no header Authorization.'
+
+    #swagger.responses[204] = {
+      description: 'Logout realizado com sucesso'
+    }
+  */
+});
+
+/* =========================================================
+   ME / TIME AUTENTICADO
+========================================================= */
+
+swaggerRoutes.post('/api/v1/me/team/catch', (_req, _res) => {
+  /*
+    #swagger.tags = ['Trainers']
+    #swagger.summary = 'Capturar Pokémon'
+    #swagger.description = 'Captura um Pokémon para o treinador autenticado. O trainerId é obtido diretamente do JWT.'
+
+    #swagger.security = [{
+      "bearerAuth": []
+    }]
+
+    #swagger.requestBody = {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            $ref: "#/components/schemas/CapturePokemonDTO"
+          },
+          example: {
+            pokemonName: "pikachu"
+          }
+        }
+      }
+    }
+
+    #swagger.responses[201] = {
+      description: 'Pokémon capturado com sucesso'
+    }
+
+    #swagger.responses[400] = {
+      description: 'Dados inválidos'
+    }
+
+    #swagger.responses[401] = {
+      description: 'Token ausente, inválido, expirado ou revogado'
+    }
+
+    #swagger.responses[404] = {
+      description: 'Treinador ou Pokémon não encontrado'
+    }
+
+    #swagger.responses[409] = {
+      description: 'Limite máximo de 6 Pokémons atingido'
+    }
+
+    #swagger.responses[503] = {
+      description: 'PokéAPI indisponível ou timeout'
+    }
+  */
+});
+
+swaggerRoutes.delete('/api/v1/me/team/:captureId', (_req, _res) => {
+  /*
+    #swagger.tags = ['Trainers']
+    #swagger.summary = 'Liberar Pokémon'
+    #swagger.description = 'Remove um Pokémon pertencente ao treinador autenticado. Não é permitido remover Pokémon de outro treinador.'
+
+    #swagger.security = [{
+      "bearerAuth": []
+    }]
+
+    #swagger.parameters['captureId'] = {
+      in: 'path',
+      required: true,
+      description: 'ID da captura/Pokémon',
+      type: 'string'
+    }
+
+    #swagger.responses[204] = {
+      description: 'Pokémon liberado com sucesso'
+    }
+
+    #swagger.responses[401] = {
+      description: 'Token ausente, inválido, expirado ou revogado'
+    }
+
+    #swagger.responses[403] = {
+      description: 'Pokémon não pertence ao treinador autenticado'
+    }
+
+    #swagger.responses[404] = {
+      description: 'Pokémon não encontrado'
+    }
+  */
+});
+
+/* =========================================================
+   TRAINERS
+========================================================= */
+
 swaggerRoutes.post('/api/v1/trainers/:trainerId/captures', (_req, _res) => {
   /*
       #swagger.tags = ['Trainers']
-      #swagger.summary = 'Capturar Pokémon'
-      #swagger.description = 'Busca o Pokémon na PokéAPI e adiciona ao time do treinador.'
+      #swagger.summary = 'Capturar Pokémon por ID de treinador'
+      #swagger.description = 'Endpoint legado de captura utilizando trainerId na URL.'
 
       #swagger.parameters['trainerId'] = {
         in: 'path',
         required: true,
-        description: 'ID do treinador'
+        description: 'ID do treinador',
+        type: 'string'
       }
 
       #swagger.requestBody = {
@@ -264,6 +523,9 @@ swaggerRoutes.post('/api/v1/trainers/:trainerId/captures', (_req, _res) => {
           "application/json": {
             schema: {
               $ref: "#/components/schemas/CapturePokemonDTO"
+            },
+            example: {
+              pokemonName: "pikachu"
             }
           }
         }
@@ -273,10 +535,6 @@ swaggerRoutes.post('/api/v1/trainers/:trainerId/captures', (_req, _res) => {
         description: 'Pokémon capturado com sucesso'
       }
 
-      #swagger.responses[400] = {
-        description: 'Dados inválidos'
-      }
-
       #swagger.responses[404] = {
         description: 'Treinador ou Pokémon não encontrado'
       }
@@ -284,26 +542,87 @@ swaggerRoutes.post('/api/v1/trainers/:trainerId/captures', (_req, _res) => {
       #swagger.responses[409] = {
         description: 'Limite máximo de 6 Pokémons atingido'
       }
+
+      #swagger.responses[503] = {
+        description: 'PokéAPI indisponível ou timeout'
+      }
     */
 });
 
 swaggerRoutes.get('/api/v1/trainers/:trainerId/team', (_req, _res) => {
   /*
-    #swagger.tags = ['Trainers']
-    #swagger.summary = 'Listar time do treinador'
+      #swagger.tags = ['Trainers']
+      #swagger.summary = 'Listar time do treinador'
 
-    #swagger.parameters['trainerId'] = {
+      #swagger.parameters['trainerId'] = {
+        in: 'path',
+        required: true,
+        description: 'ID do treinador',
+        type: 'string'
+      }
+
+      #swagger.responses[200] = {
+        description: 'Time retornado com sucesso'
+      }
+
+      #swagger.responses[404] = {
+        description: 'Treinador não encontrado'
+      }
+    */
+});
+
+swaggerRoutes.patch('/api/v1/trainers/:id/role', (_req, _res) => {
+  /*
+    #swagger.tags = ['Trainers']
+    #swagger.summary = 'Alterar role do treinador'
+    #swagger.description = 'Altera a role de um treinador. Apenas GYM_LEADER ou ADMIN podem acessar este endpoint.'
+
+    #swagger.security = [{
+      "bearerAuth": []
+    }]
+
+    #swagger.parameters['id'] = {
       in: 'path',
       required: true,
-      description: 'ID do treinador'
+      description: 'ID do treinador que terá a role alterada',
+      type: 'string'
+    }
+
+    #swagger.requestBody = {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            $ref: "#/components/schemas/UpdateTrainerRoleDTO"
+          },
+          example: {
+            role: "GYM_LEADER"
+          }
+        }
+      }
     }
 
     #swagger.responses[200] = {
-      description: 'Time retornado com sucesso'
+      description: 'Role atualizada com sucesso',
+      content: {
+        "application/json": {
+          schema: {
+            $ref: "#/components/schemas/Trainer"
+          }
+        }
+      }
     }
 
     #swagger.responses[400] = {
-      description: 'trainerId inválido'
+      description: 'Role inválida'
+    }
+
+    #swagger.responses[401] = {
+      description: 'Token ausente, inválido ou expirado'
+    }
+
+    #swagger.responses[403] = {
+      description: 'Usuário autenticado não possui a role necessária'
     }
 
     #swagger.responses[404] = {
@@ -316,7 +635,7 @@ swaggerRoutes.delete('/api/v1/trainers/:trainerId', (_req, _res) => {
   /*
     #swagger.tags = ['Trainers']
     #swagger.summary = 'Excluir treinador'
-    #swagger.description = 'Exclui o treinador e mantém os Pokémons cadastrados, removendo a associação com o treinador.'
+    #swagger.description = 'Exclui o treinador e mantém seus Pokémons cadastrados sem associação.'
 
     #swagger.parameters['trainerId'] = {
       in: 'path',
@@ -327,10 +646,6 @@ swaggerRoutes.delete('/api/v1/trainers/:trainerId', (_req, _res) => {
 
     #swagger.responses[204] = {
       description: 'Treinador excluído com sucesso'
-    }
-
-    #swagger.responses[400] = {
-      description: 'trainerId inválido'
     }
 
     #swagger.responses[404] = {

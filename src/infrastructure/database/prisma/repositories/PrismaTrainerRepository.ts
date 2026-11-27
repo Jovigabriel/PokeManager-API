@@ -1,6 +1,7 @@
 import { Trainer } from '@domain/entities/trainer';
 import { ITrainerRepository } from '@domain/repositories/trainer-repository';
-import { prisma } from '@infrastructure/database/prisma/prisma';
+
+import { prisma } from '../prisma';
 
 export class PrismaTrainerRepository implements ITrainerRepository {
   async create(trainer: Trainer): Promise<void> {
@@ -10,6 +11,31 @@ export class PrismaTrainerRepository implements ITrainerRepository {
         name: trainer.name,
         email: trainer.email,
         city: trainer.city,
+        passwordHash: trainer.passwordHash,
+        role: trainer.role,
+      },
+    });
+  }
+
+  async update(trainer: Trainer): Promise<void> {
+    await prisma.trainer.update({
+      where: {
+        id: trainer.id,
+      },
+      data: {
+        name: trainer.name,
+        email: trainer.email,
+        city: trainer.city,
+        passwordHash: trainer.passwordHash,
+        role: trainer.role,
+      },
+    });
+  }
+
+  async delete(id: string): Promise<void> {
+    await prisma.trainer.delete({
+      where: {
+        id,
       },
     });
   }
@@ -30,6 +56,8 @@ export class PrismaTrainerRepository implements ITrainerRepository {
       name: trainer.name,
       email: trainer.email,
       city: trainer.city,
+      passwordHash: trainer.passwordHash,
+      role: trainer.role,
     });
   }
 
@@ -49,14 +77,8 @@ export class PrismaTrainerRepository implements ITrainerRepository {
       name: trainer.name,
       email: trainer.email,
       city: trainer.city,
-    });
-  }
-
-  async delete(id: string): Promise<void> {
-    await prisma.trainer.delete({
-      where: {
-        id,
-      },
+      passwordHash: trainer.passwordHash,
+      role: trainer.role,
     });
   }
 }

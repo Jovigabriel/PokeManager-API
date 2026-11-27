@@ -8,4 +8,6 @@ export interface ITrainerRepository {
   findByEmail(email: string): Promise<Trainer | null>;
 
   delete(id: string): Promise<void>;
+
+  update(trainer: Trainer): Promise<void>;
 }

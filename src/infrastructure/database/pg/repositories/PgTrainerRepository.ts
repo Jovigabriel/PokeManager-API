@@ -1,4 +1,4 @@
-import { Trainer } from '@domain/entities/trainer';
+import { Trainer, TrainerRole } from '@domain/entities/trainer';
 import { AppError } from '@domain/errors/app.error';
 
 import { IPgTrainerRepository } from './IPgTrainerRepository';
@@ -9,6 +9,8 @@ interface TrainerRow {
   name: string;
   email: string;
   city: string;
+  passwordHash: string;
+  role: TrainerRole;
 }
 
 function toDomain(row: TrainerRow): Trainer {
@@ -17,6 +19,8 @@ function toDomain(row: TrainerRow): Trainer {
     name: row.name,
     email: row.email,
     city: row.city,
+    passwordHash: row.passwordHash,
+    role: row.role,
   });
 }
 
@@ -27,9 +31,11 @@ export class PgTrainerRepository implements IPgTrainerRepository {
         "id",
         "name",
         "email",
-        "city"
+        "city",
+        "passwordHash",
+        "role"
       )
-      VALUES ($1, $2, $3, $4)
+      VALUES ($1, $2, $3, $4, $5, $6)
     `;
 
     try {
@@ -38,6 +44,8 @@ export class PgTrainerRepository implements IPgTrainerRepository {
         trainer.name,
         trainer.email,
         trainer.city,
+        trainer.passwordHash,
+        trainer.role,
       ]);
     } catch (error: unknown) {
       if (
@@ -62,8 +70,10 @@ export class PgTrainerRepository implements IPgTrainerRepository {
       SET
         "name" = $1,
         "email" = $2,
-        "city" = $3
-      WHERE "id" = $4
+        "city" = $3,
+        "passwordHash" = $4,
+        "role" = $5
+      WHERE "id" = $6
     `;
 
     try {
@@ -71,6 +81,8 @@ export class PgTrainerRepository implements IPgTrainerRepository {
         trainer.name,
         trainer.email,
         trainer.city,
+        trainer.passwordHash,
+        trainer.role,
         trainer.id,
       ]);
     } catch (error: unknown) {
@@ -96,7 +108,9 @@ export class PgTrainerRepository implements IPgTrainerRepository {
         "id",
         "name",
         "email",
-        "city"
+        "city",
+        "passwordHash",
+        "role"
       FROM "Trainer"
       WHERE "id" = $1
       LIMIT 1
@@ -119,7 +133,9 @@ export class PgTrainerRepository implements IPgTrainerRepository {
         "id",
         "name",
         "email",
-        "city"
+        "city",
+        "passwordHash",
+        "role"
       FROM "Trainer"
       WHERE "email" = $1
       LIMIT 1

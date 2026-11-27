@@ -7,13 +7,23 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum Role {
+  TRAINER
+  GYM_LEADER
+  ADMIN
+}
+
 model Trainer {
-  id        String    @id @default(uuid())
-  name      String
-  email     String    @unique
-  city      String
-  createdAt DateTime  @default(now())
-  pokemons  Pokemon[]
+  id           String         @id @default(uuid())
+  name         String
+  email        String         @unique
+  city         String
+  passwordHash String
+  role         Role           @default(TRAINER)
+  createdAt    DateTime       @default(now())
+
+  pokemons      Pokemon[]
+  refreshTokens RefreshToken[]
 }
 
 model Pokemon {
@@ -27,4 +37,14 @@ model Pokemon {
   types     String[]
   trainerId String?
   trainer   Trainer? @relation(fields: [trainerId], references: [id], onDelete: SetNull)
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  trainerId String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  trainer Trainer @relation(fields: [trainerId], references: [id], onDelete: Cascade)
 }

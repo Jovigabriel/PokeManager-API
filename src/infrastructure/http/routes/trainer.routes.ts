@@ -1,81 +1,20 @@
 import { Router } from 'express';
 
-import { validateRequest } from '@infrastructure/http/middlewares/validateRequest';
-import {
-  capturePokemonSchema,
-  createTrainerSchema,
-  trainerIdParamSchema,
-} from '@infrastructure/http/validators/trainerSchemas';
 import { makeTrainerController } from '@main/factories/makeTrainerController.factory';
 
-const trainerRoutes = Router();
+import { ensureAuthenticated } from '../middlewares/ensureAuthenticated';
+import { ensureRole } from '../middlewares/ensureRole';
+import { validateRequest } from '../middlewares/validateRequest';
+import { updateTrainerRoleSchema } from '../validators/trainerSchemas';
+
+export const trainerRoutes = Router();
 
 const trainerController = makeTrainerController();
 
-trainerRoutes.post('/', validateRequest(createTrainerSchema), (req, res) => {
+trainerRoutes.post('/:trainerId/captures', (req, res) => {
   /*
       #swagger.tags = ['Trainers']
-      #swagger.summary = 'Cadastrar treinador'
-      #swagger.description = 'Cria um novo treinador Pokémon.'
-
-      #swagger.requestBody = {
-        required: true,
-        content: {
-          "application/json": {
-            schema: {
-              type: "object",
-              required: ["name", "email", "city"],
-              properties: {
-                name: {
-                  type: "string",
-                  example: "Ash Ketchum"
-                },
-                email: {
-                  type: "string",
-                  example: "ash@email.com"
-                },
-                city: {
-                  type: "string",
-                  example: "Pallet"
-                }
-              }
-            }
-          }
-        }
-      }
-
-      #swagger.responses[201] = {
-        description: 'Treinador criado com sucesso'
-      }
-
-      #swagger.responses[400] = {
-        description: 'Dados inválidos'
-      }
-
-      #swagger.responses[409] = {
-        description: 'Já existe um treinador com este e-mail'
-      }
-    */
-
-  return trainerController.create(req, res);
-});
-
-trainerRoutes.post(
-  '/:trainerId/captures',
-  validateRequest(capturePokemonSchema),
-  (req, res) => {
-    /*
-      #swagger.tags = ['Trainers']
-      #swagger.summary = 'Capturar Pokémon'
-      #swagger.description = 'Busca o Pokémon na PokéAPI e o adiciona ao time do treinador.'
-
-      #swagger.parameters['trainerId'] = {
-        in: 'path',
-        description: 'ID do treinador',
-        required: true,
-        type: 'string',
-        format: 'uuid'
-      }
+      #swagger.summary = 'Capturar Pokémon para um treinador'
 
       #swagger.requestBody = {
         required: true,
@@ -99,46 +38,83 @@ trainerRoutes.post(
         description: 'Pokémon capturado com sucesso'
       }
 
-      #swagger.responses[400] = {
-        description: 'Dados inválidos'
-      }
-
       #swagger.responses[404] = {
         description: 'Treinador ou Pokémon não encontrado'
       }
 
       #swagger.responses[409] = {
-        description: 'Treinador já possui o limite máximo de 6 Pokémons'
+        description: 'Limite máximo de Pokémon atingido'
       }
     */
 
-    return trainerController.capture(req, res);
-  },
-);
+  return trainerController.capture(req, res);
+});
 
-trainerRoutes.get(
-  '/:trainerId/team',
-  validateRequest(trainerIdParamSchema),
-  (req, res) => {
-    /*
+trainerRoutes.get('/:trainerId/team', (req, res) => {
+  /*
       #swagger.tags = ['Trainers']
-      #swagger.summary = 'Listar time do treinador'
-      #swagger.description = 'Retorna os Pokémons associados ao treinador.'
-
-      #swagger.parameters['trainerId'] = {
-        in: 'path',
-        description: 'ID do treinador',
-        required: true,
-        type: 'string',
-        format: 'uuid'
-      }
+      #swagger.summary = 'Listar time de um treinador'
 
       #swagger.responses[200] = {
         description: 'Time retornado com sucesso'
       }
 
+      #swagger.responses[404] = {
+        description: 'Treinador não encontrado'
+      }
+    */
+
+  return trainerController.team(req, res);
+});
+
+trainerRoutes.patch(
+  '/:id/role',
+  ensureAuthenticated,
+  ensureRole('GYM_LEADER', 'ADMIN'),
+  validateRequest(updateTrainerRoleSchema),
+  (req, res) => {
+    /*
+      #swagger.tags = ['Trainers']
+      #swagger.summary = 'Alterar role de treinador'
+      #swagger.description = 'Altera a role de um treinador. Apenas GYM_LEADER ou ADMIN podem acessar este endpoint.'
+
+      #swagger.security = [{
+        "bearerAuth": []
+      }]
+
+      #swagger.requestBody = {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["role"],
+              properties: {
+                role: {
+                  type: "string",
+                  enum: ["TRAINER", "GYM_LEADER", "ADMIN"],
+                  example: "GYM_LEADER"
+                }
+              }
+            }
+          }
+        }
+      }
+
+      #swagger.responses[200] = {
+        description: 'Role atualizada com sucesso'
+      }
+
       #swagger.responses[400] = {
-        description: 'trainerId inválido'
+        description: 'Role inválida'
+      }
+
+      #swagger.responses[401] = {
+        description: 'Não autenticado'
+      }
+
+      #swagger.responses[403] = {
+        description: 'Usuário sem permissão'
       }
 
       #swagger.responses[404] = {
@@ -146,42 +122,23 @@ trainerRoutes.get(
       }
     */
 
-    return trainerController.team(req, res);
+    return trainerController.updateRole(req, res);
   },
 );
 
-trainerRoutes.delete(
-  '/:trainerId',
-  validateRequest(trainerIdParamSchema),
-  (req, res) => {
-    /*
+trainerRoutes.delete('/:trainerId', (req, res) => {
+  /*
       #swagger.tags = ['Trainers']
       #swagger.summary = 'Excluir treinador'
-      #swagger.description = 'Exclui o treinador e mantém os Pokémons cadastrados, removendo a associação com o treinador.'
-
-      #swagger.parameters['trainerId'] = {
-        in: 'path',
-        description: 'ID do treinador',
-        required: true,
-        type: 'string',
-        format: 'uuid'
-      }
 
       #swagger.responses[204] = {
         description: 'Treinador excluído com sucesso'
       }
 
-      #swagger.responses[400] = {
-        description: 'trainerId inválido'
-      }
-
       #swagger.responses[404] = {
         description: 'Treinador não encontrado'
       }
     */
 
-    return trainerController.delete(req, res);
-  },
-);
-
-export { trainerRoutes };
+  return trainerController.delete(req, res);
+});

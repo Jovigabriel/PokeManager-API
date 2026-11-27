@@ -1,20 +1,20 @@
 import { CapturePokemonUseCase } from '@application/use-cases/capturePokemon';
-import { CreateTrainerUseCase } from '@application/use-cases/createTrainer';
 import { DeleteTrainerUseCase } from '@application/use-cases/deleteTrainer';
 import { GetTrainerTeamUseCase } from '@application/use-cases/getTrainerTeam';
+import { ReleasePokemonUseCase } from '@application/use-cases/releasePokemon';
+import { UpdateTrainerRoleUseCase } from '@application/use-cases/updateTrainerRole';
 
 import { PrismaPokemonRepository } from '@infrastructure/database/prisma/repositories/PrismaPokemonRepository';
 import { PrismaTrainerRepository } from '@infrastructure/database/prisma/repositories/PrismaTrainerRepository';
 import { TrainerController } from '@infrastructure/http/controllers/trainerController';
-import { PokeApiGateway } from '@infrastructure/providers/poke-api/PokeApiGateway';
+
+import { makePokeApiGateway } from './makePokeApiGateway.factory';
 
 const trainerRepository = new PrismaTrainerRepository();
 const pokemonRepository = new PrismaPokemonRepository();
-const pokeApiGateway = new PokeApiGateway();
+const pokeApiGateway = makePokeApiGateway();
 
 export function makeTrainerController(): TrainerController {
-  const createTrainerUseCase = new CreateTrainerUseCase(trainerRepository);
-
   const capturePokemonUseCase = new CapturePokemonUseCase(
     trainerRepository,
     pokemonRepository,
@@ -28,10 +28,17 @@ export function makeTrainerController(): TrainerController {
 
   const deleteTrainerUseCase = new DeleteTrainerUseCase(trainerRepository);
 
+  const releasePokemonUseCase = new ReleasePokemonUseCase(pokemonRepository);
+
+  const updateTrainerRoleUseCase = new UpdateTrainerRoleUseCase(
+    trainerRepository,
+  );
+
   return new TrainerController(
-    createTrainerUseCase,
     capturePokemonUseCase,
     getTrainerTeamUseCase,
     deleteTrainerUseCase,
+    releasePokemonUseCase,
+    updateTrainerRoleUseCase,
   );
 }

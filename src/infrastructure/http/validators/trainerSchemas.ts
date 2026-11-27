@@ -23,3 +23,9 @@ export const trainerIdParamSchema = z.object({
     trainerId: z.string().uuid('trainerId inválido.'),
   }),
 });
+
+export const updateTrainerRoleSchema = z.object({
+  body: z.object({
+    role: z.enum(['TRAINER', 'GYM_LEADER', 'ADMIN']),
+  }),
+});

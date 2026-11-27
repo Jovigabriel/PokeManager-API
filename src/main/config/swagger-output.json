@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "version": "2.0.0",
+    "version": "3.0.0",
     "title": "PokéManager API",
-    "description": "API para gerenciamento de treinadores e Pokémons, com integração à PokéAPI, utilizando Node.js, TypeScript, Express, Prisma e Clean Architecture."
+    "description": "API para gerenciamento de treinadores e Pokémons, com integração à PokéAPI, autenticação JWT, Refresh Token, autorização RBAC e hardening de segurança."
   },
   "servers": [
     {
@@ -22,7 +22,11 @@
     },
     {
       "name": "Pokedex",
-      "description": "Endpoints de consulta à PokéAPI"
+      "description": "Endpoints de consulta de Pokémons"
+    },
+    {
+      "name": "Auth",
+      "description": "Endpoints de autenticação e gerenciamento de sessão"
     }
   ],
   "paths": {
@@ -94,6 +98,18 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreatePokemonDTO"
+              },
+              "example": {
+                "id": "550e8400-e29b-41d4-a716-446655440000",
+                "name": "pikachu",
+                "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",
+                "hp": 35,
+                "attack": 55,
+                "defense": 40,
+                "types": [
+                  "electric"
+                ],
+                "trainerId": null
               }
             }
           }
@@ -148,6 +164,9 @@
           "200": {
             "description": "Pokémon atualizado com sucesso"
           },
+          "400": {
+            "description": "Dados inválidos"
+          },
           "404": {
             "description": "Pokémon não encontrado"
           }
@@ -158,6 +177,17 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UpdatePokemonDTO"
+              },
+              "example": {
+                "name": "pikachu",
+                "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",
+                "hp": 40,
+                "attack": 60,
+                "defense": 45,
+                "types": [
+                  "electric"
+                ],
+                "trainerId": null
               }
             }
           }
@@ -205,8 +235,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "ID do Pokémon",
-            "example": "25"
+            "description": "ID do Pokémon"
           }
         ],
         "responses": {
@@ -231,10 +260,12 @@
                 ],
                 "properties": {
                   "level": {
-                    "type": "integer",
-                    "example": 10
+                    "type": "integer"
                   }
                 }
+              },
+              "example": {
+                "level": 10
               }
             }
           }
@@ -246,8 +277,8 @@
         "tags": [
           "Pokedex"
         ],
-        "summary": "Buscar Pokémon na PokéAPI",
-        "description": "Busca um Pokémon pelo nome diretamente na PokéAPI.",
+        "summary": "Buscar Pokémon",
+        "description": "Busca um Pokémon pelo nome utilizando o gateway configurado. Pode utilizar a PokéAPI externa ou o fallback local.",
         "parameters": [
           {
             "name": "name",
@@ -268,21 +299,24 @@
             "description": "Nome inválido"
           },
           "404": {
-            "description": "Pokémon não encontrado na PokéAPI"
+            "description": "Pokémon não encontrado"
+          },
+          "503": {
+            "description": "PokéAPI indisponível ou timeout do serviço externo"
           }
         }
       }
     },
-    "/api/v1/trainers": {
+    "/api/v1/auth/register": {
       "post": {
         "tags": [
-          "Trainers"
+          "Auth"
         ],
         "summary": "Cadastrar treinador",
-        "description": "",
+        "description": "Cria uma conta de treinador. A senha é armazenada utilizando hash seguro.",
         "responses": {
           "201": {
-            "description": "Treinador criado com sucesso"
+            "description": "Treinador cadastrado com sucesso"
           },
           "400": {
             "description": "Dados inválidos"
@@ -296,11 +330,222 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateTrainerDTO"
+                "$ref": "#/components/schemas/RegisterTrainerDTO"
+              },
+              "example": {
+                "name": "Ash Ketchum",
+                "email": "ash@email.com",
+                "city": "Pallet",
+                "password": "pikachu123"
               }
             }
           }
         }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Autenticar treinador",
+        "description": "Valida e-mail e senha, retorna um Access Token JWT e armazena o Refresh Token em cookie HttpOnly.",
+        "responses": {
+          "200": {
+            "description": "Login realizado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessTokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Credenciais inválidas"
+          },
+          "429": {
+            "description": "Muitas tentativas de autenticação"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDTO"
+              },
+              "example": {
+                "email": "ash@email.com",
+                "password": "pikachu123"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh-token": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Renovar Access Token",
+        "description": "Utiliza o Refresh Token armazenado em cookie HttpOnly. O Refresh Token utilizado é invalidado e substituído por um novo.",
+        "responses": {
+          "200": {
+            "description": "Access Token renovado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessTokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Refresh Token ausente, inválido ou expirado"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Obter treinador autenticado",
+        "description": "Retorna os dados do treinador identificado pelo Access Token JWT.",
+        "responses": {
+          "200": {
+            "description": "Treinador autenticado retornado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido, expirado ou revogado"
+          },
+          "404": {
+            "description": "Treinador não encontrado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Encerrar sessão",
+        "description": "Invalida o Refresh Token, remove o cookie HttpOnly e revoga o Access Token atual quando ele é enviado no header Authorization.",
+        "responses": {
+          "204": {
+            "description": "Logout realizado com sucesso"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/team/catch": {
+      "post": {
+        "tags": [
+          "Trainers"
+        ],
+        "summary": "Capturar Pokémon",
+        "description": "Captura um Pokémon para o treinador autenticado. O trainerId é obtido diretamente do JWT.",
+        "responses": {
+          "201": {
+            "description": "Pokémon capturado com sucesso"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Token ausente, inválido, expirado ou revogado"
+          },
+          "404": {
+            "description": "Treinador ou Pokémon não encontrado"
+          },
+          "409": {
+            "description": "Limite máximo de 6 Pokémons atingido"
+          },
+          "503": {
+            "description": "PokéAPI indisponível ou timeout"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapturePokemonDTO"
+              },
+              "example": {
+                "pokemonName": "pikachu"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/team/{captureId}": {
+      "delete": {
+        "tags": [
+          "Trainers"
+        ],
+        "summary": "Liberar Pokémon",
+        "description": "Remove um Pokémon pertencente ao treinador autenticado. Não é permitido remover Pokémon de outro treinador.",
+        "parameters": [
+          {
+            "name": "captureId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ID da captura/Pokémon"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Pokémon liberado com sucesso"
+          },
+          "401": {
+            "description": "Token ausente, inválido, expirado ou revogado"
+          },
+          "403": {
+            "description": "Pokémon não pertence ao treinador autenticado"
+          },
+          "404": {
+            "description": "Pokémon não encontrado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/trainers/{trainerId}/captures": {
@@ -308,8 +553,8 @@
         "tags": [
           "Trainers"
         ],
-        "summary": "Capturar Pokémon",
-        "description": "Busca o Pokémon na PokéAPI e adiciona ao time do treinador.",
+        "summary": "Capturar Pokémon por ID de treinador",
+        "description": "Endpoint legado de captura utilizando trainerId na URL.",
         "parameters": [
           {
             "name": "trainerId",
@@ -325,14 +570,14 @@
           "201": {
             "description": "Pokémon capturado com sucesso"
           },
-          "400": {
-            "description": "Dados inválidos"
-          },
           "404": {
             "description": "Treinador ou Pokémon não encontrado"
           },
           "409": {
             "description": "Limite máximo de 6 Pokémons atingido"
+          },
+          "503": {
+            "description": "PokéAPI indisponível ou timeout"
           }
         },
         "requestBody": {
@@ -341,6 +586,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CapturePokemonDTO"
+              },
+              "example": {
+                "pokemonName": "pikachu"
               }
             }
           }
@@ -369,11 +617,70 @@
           "200": {
             "description": "Time retornado com sucesso"
           },
+          "404": {
+            "description": "Treinador não encontrado"
+          }
+        }
+      }
+    },
+    "/api/v1/trainers/{id}/role": {
+      "patch": {
+        "tags": [
+          "Trainers"
+        ],
+        "summary": "Alterar role do treinador",
+        "description": "Altera a role de um treinador. Apenas GYM_LEADER ou ADMIN podem acessar este endpoint.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ID do treinador que terá a role alterada"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Role atualizada com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trainer"
+                }
+              }
+            }
+          },
           "400": {
-            "description": "trainerId inválido"
+            "description": "Role inválida"
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado"
+          },
+          "403": {
+            "description": "Usuário autenticado não possui a role necessária"
           },
           "404": {
             "description": "Treinador não encontrado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTrainerRoleDTO"
+              },
+              "example": {
+                "role": "GYM_LEADER"
+              }
+            }
           }
         }
       }
@@ -384,7 +691,7 @@
           "Trainers"
         ],
         "summary": "Excluir treinador",
-        "description": "Exclui o treinador e mantém os Pokémons cadastrados, removendo a associação com o treinador.",
+        "description": "Exclui o treinador e mantém seus Pokémons cadastrados sem associação.",
         "parameters": [
           {
             "name": "trainerId",
@@ -400,9 +707,6 @@
           "204": {
             "description": "Treinador excluído com sucesso"
           },
-          "400": {
-            "description": "trainerId inválido"
-          },
           "404": {
             "description": "Treinador não encontrado"
           }
@@ -411,225 +715,755 @@
     }
   },
   "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
     "schemas": {
       "Pokemon": {
         "type": "object",
         "properties": {
-          "id": {
+          "type": {
             "type": "string",
-            "example": "550e8400-e29b-41d4-a716-446655440000"
+            "example": "object"
           },
-          "name": {
-            "type": "string",
-            "example": "pikachu"
-          },
-          "image": {
-            "type": "string",
-            "example": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png"
-          },
-          "hp": {
-            "type": "number",
-            "example": 35
-          },
-          "attack": {
-            "type": "number",
-            "example": 55
-          },
-          "defense": {
-            "type": "number",
-            "example": 40
-          },
-          "types": {
-            "type": "array",
-            "example": [
-              "electric"
-            ],
-            "items": {
-              "type": "string"
+          "properties": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                  }
+                }
+              },
+              "name": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "pikachu"
+                  }
+                }
+              },
+              "image": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png"
+                  }
+                }
+              },
+              "hp": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "integer"
+                  },
+                  "example": {
+                    "type": "number",
+                    "example": 35
+                  }
+                }
+              },
+              "attack": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "integer"
+                  },
+                  "example": {
+                    "type": "number",
+                    "example": 55
+                  }
+                }
+              },
+              "defense": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "integer"
+                  },
+                  "example": {
+                    "type": "number",
+                    "example": 40
+                  }
+                }
+              },
+              "level": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "integer"
+                  },
+                  "example": {
+                    "type": "number",
+                    "example": 1
+                  }
+                }
+              },
+              "types": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "array"
+                  },
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "example": "string"
+                      }
+                    }
+                  },
+                  "example": {
+                    "type": "array",
+                    "example": [
+                      "electric"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "trainerId": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "nullable": {
+                    "type": "boolean",
+                    "example": true
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440001"
+                  }
+                }
+              }
             }
-          },
-          "trainerId": {
-            "type": "string",
-            "example": "550e8400-e29b-41d4-a716-446655440001"
           }
         }
       },
       "CreatePokemonDTO": {
         "type": "object",
         "properties": {
-          "id": {
+          "type": {
             "type": "string",
-            "example": "550e8400-e29b-41d4-a716-446655440000"
+            "example": "object"
           },
-          "name": {
-            "type": "string",
-            "example": "pikachu"
-          },
-          "image": {
-            "type": "string",
-            "example": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png"
-          },
-          "hp": {
-            "type": "number",
-            "example": 35
-          },
-          "attack": {
-            "type": "number",
-            "example": 55
-          },
-          "defense": {
-            "type": "number",
-            "example": 40
-          },
-          "types": {
+          "required": {
             "type": "array",
             "example": [
-              "electric"
+              "id",
+              "name",
+              "image",
+              "hp",
+              "attack",
+              "defense",
+              "types"
             ],
             "items": {
               "type": "string"
             }
           },
-          "trainerId": {}
-        },
-        "required": [
-          "id",
-          "name",
-          "image",
-          "hp",
-          "attack",
-          "defense",
-          "types"
-        ]
+          "properties": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                  }
+                }
+              },
+              "name": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "pikachu"
+                  }
+                }
+              },
+              "image": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png"
+                  }
+                }
+              },
+              "hp": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "integer"
+                  },
+                  "example": {
+                    "type": "number",
+                    "example": 35
+                  }
+                }
+              },
+              "attack": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "integer"
+                  },
+                  "example": {
+                    "type": "number",
+                    "example": 55
+                  }
+                }
+              },
+              "defense": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "integer"
+                  },
+                  "example": {
+                    "type": "number",
+                    "example": 40
+                  }
+                }
+              },
+              "types": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "array"
+                  },
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "example": "string"
+                      }
+                    }
+                  },
+                  "example": {
+                    "type": "array",
+                    "example": [
+                      "electric"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "trainerId": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "nullable": {
+                    "type": "boolean",
+                    "example": true
+                  },
+                  "example": {}
+                }
+              }
+            }
+          }
+        }
       },
       "UpdatePokemonDTO": {
         "type": "object",
         "properties": {
-          "name": {
+          "type": {
             "type": "string",
-            "example": "pikachu"
+            "example": "object"
           },
-          "image": {
+          "properties": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "pikachu"
+                  }
+                }
+              },
+              "image": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png"
+                  }
+                }
+              },
+              "hp": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "integer"
+                  },
+                  "example": {
+                    "type": "number",
+                    "example": 40
+                  }
+                }
+              },
+              "attack": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "integer"
+                  },
+                  "example": {
+                    "type": "number",
+                    "example": 60
+                  }
+                }
+              },
+              "defense": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "integer"
+                  },
+                  "example": {
+                    "type": "number",
+                    "example": 45
+                  }
+                }
+              },
+              "types": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "array"
+                  },
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "example": "string"
+                      }
+                    }
+                  },
+                  "example": {
+                    "type": "array",
+                    "example": [
+                      "electric"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "trainerId": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "nullable": {
+                    "type": "boolean",
+                    "example": true
+                  },
+                  "example": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "Trainer": {
+        "type": "object",
+        "properties": {
+          "type": {
             "type": "string",
-            "example": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png"
+            "example": "object"
           },
-          "hp": {
-            "type": "number",
-            "example": 40
+          "properties": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440001"
+                  }
+                }
+              },
+              "name": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "Ash Ketchum"
+                  }
+                }
+              },
+              "email": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "ash@email.com"
+                  }
+                }
+              },
+              "city": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "Pallet"
+                  }
+                }
+              },
+              "role": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "enum": {
+                    "type": "array",
+                    "example": [
+                      "TRAINER",
+                      "GYM_LEADER",
+                      "ADMIN"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "TRAINER"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "RegisterTrainerDTO": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "object"
           },
-          "attack": {
-            "type": "number",
-            "example": 60
-          },
-          "defense": {
-            "type": "number",
-            "example": 45
-          },
-          "types": {
+          "required": {
             "type": "array",
             "example": [
-              "electric"
+              "name",
+              "email",
+              "city",
+              "password"
             ],
             "items": {
               "type": "string"
             }
           },
-          "trainerId": {}
-        },
-        "required": [
-          "name",
-          "image",
-          "hp",
-          "attack",
-          "defense",
-          "types"
-        ]
-      },
-      "Trainer": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "550e8400-e29b-41d4-a716-446655440001"
-          },
-          "name": {
-            "type": "string",
-            "example": "Ash Ketchum"
-          },
-          "email": {
-            "type": "string",
-            "example": "ash@email.com"
-          },
-          "city": {
-            "type": "string",
-            "example": "Pallet"
+          "properties": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "Ash Ketchum"
+                  }
+                }
+              },
+              "email": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "ash@email.com"
+                  }
+                }
+              },
+              "city": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "Pallet"
+                  }
+                }
+              },
+              "password": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "pikachu123"
+                  }
+                }
+              }
+            }
           }
         }
       },
-      "CreateTrainerDTO": {
+      "LoginDTO": {
         "type": "object",
         "properties": {
-          "name": {
+          "type": {
             "type": "string",
-            "example": "Ash Ketchum"
+            "example": "object"
           },
-          "email": {
-            "type": "string",
-            "example": "ash@email.com"
+          "required": {
+            "type": "array",
+            "example": [
+              "email",
+              "password"
+            ],
+            "items": {
+              "type": "string"
+            }
           },
-          "city": {
-            "type": "string",
-            "example": "Pallet"
+          "properties": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "ash@email.com"
+                  }
+                }
+              },
+              "password": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "pikachu123"
+                  }
+                }
+              }
+            }
           }
-        },
-        "required": [
-          "name",
-          "email",
-          "city"
-        ]
+        }
       },
       "CapturePokemonDTO": {
         "type": "object",
         "properties": {
-          "pokemonName": {
+          "type": {
             "type": "string",
-            "example": "pikachu"
-          }
-        },
-        "required": [
-          "pokemonName"
-        ]
-      },
-      "PokedexPokemon": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "pikachu"
+            "example": "object"
           },
-          "image": {
-            "type": "string",
-            "example": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png"
-          },
-          "hp": {
-            "type": "number",
-            "example": 35
-          },
-          "attack": {
-            "type": "number",
-            "example": 55
-          },
-          "defense": {
-            "type": "number",
-            "example": 40
-          },
-          "types": {
+          "required": {
             "type": "array",
             "example": [
-              "electric"
+              "pokemonName"
             ],
             "items": {
               "type": "string"
+            }
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "pokemonName": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "pikachu"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "UpdateTrainerRoleDTO": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "object"
+          },
+          "required": {
+            "type": "array",
+            "example": [
+              "role"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "enum": {
+                    "type": "array",
+                    "example": [
+                      "TRAINER",
+                      "GYM_LEADER",
+                      "ADMIN"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "GYM_LEADER"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "AccessTokenResponse": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "object"
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "accessToken": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                  }
+                }
+              }
             }
           }
         }
@@ -637,17 +1471,53 @@
       "ErrorResponse": {
         "type": "object",
         "properties": {
-          "status": {
+          "type": {
             "type": "string",
-            "example": "error"
+            "example": "object"
           },
-          "statusCode": {
-            "type": "number",
-            "example": 404
-          },
-          "message": {
-            "type": "string",
-            "example": "Recurso não encontrado."
+          "properties": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "error"
+                  }
+                }
+              },
+              "statusCode": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "integer"
+                  },
+                  "example": {
+                    "type": "number",
+                    "example": 401
+                  }
+                }
+              },
+              "message": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "Token inválido ou expirado."
+                  }
+                }
+              }
+            }
           }
         }
       }

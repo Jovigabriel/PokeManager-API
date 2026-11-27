@@ -1,8 +1,12 @@
+export type TrainerRole = 'TRAINER' | 'GYM_LEADER' | 'ADMIN';
+
 export interface TrainerProps {
   id: string;
   name: string;
   email: string;
   city: string;
+  passwordHash: string;
+  role: TrainerRole;
 }
 
 export class Trainer {
@@ -19,6 +23,10 @@ export class Trainer {
 
     if (!props.city.trim()) {
       throw new Error('A cidade do treinador é obrigatória.');
+    }
+
+    if (!props.passwordHash.trim()) {
+      throw new Error('A senha do treinador é obrigatória.');
     }
 
     this.props = props;
@@ -38,5 +46,13 @@ export class Trainer {
 
   get city(): string {
     return this.props.city;
+  }
+
+  get passwordHash(): string {
+    return this.props.passwordHash;
+  }
+
+  get role(): TrainerRole {
+    return this.props.role;
   }
 }

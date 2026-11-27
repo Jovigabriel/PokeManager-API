@@ -4,7 +4,7 @@ export interface PokeApiPokemonData {
   hp: number;
   attack: number;
   defense: number;
-  types: string[]; //pode ter mais de um tipo
+  types: string[];
 }
 
 export interface IPokeApiGateway {
