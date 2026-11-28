@@ -4,6 +4,7 @@ import { ZodError } from 'zod';
 
 import { AppError } from '@domain/errors/app.error';
 import { mapPrismaError } from '@infrastructure/database/prisma/prismaErrorMapper';
+import { logger } from '@main/config/logger';
 
 export function errorHandler(
   error: Error,
@@ -13,6 +14,16 @@ export function errorHandler(
   next: NextFunction,
 ) {
   if (error instanceof AppError) {
+    logger.warn(
+      {
+        method: req.method,
+        path: req.path,
+        statusCode: error.statusCode,
+        errorName: error.name,
+      },
+      error.message,
+    );
+
     return res.status(error.statusCode).json({
       status: 'error',
       statusCode: error.statusCode,
@@ -21,6 +32,16 @@ export function errorHandler(
   }
 
   if (error instanceof ZodError) {
+    logger.warn(
+      {
+        method: req.method,
+        path: req.path,
+        statusCode: 400,
+        validationIssues: error.issues.length,
+      },
+      'Erro de validação.',
+    );
+
     return res.status(400).json({
       status: 'error',
       statusCode: 400,
@@ -35,6 +56,16 @@ export function errorHandler(
   if (error instanceof PrismaClientKnownRequestError) {
     const mappedError = mapPrismaError(error);
 
+    logger.warn(
+      {
+        method: req.method,
+        path: req.path,
+        statusCode: mappedError.statusCode,
+        prismaCode: error.code,
+      },
+      mappedError.message,
+    );
+
     return res.status(mappedError.statusCode).json({
       status: 'error',
       statusCode: mappedError.statusCode,
@@ -42,7 +73,15 @@ export function errorHandler(
     });
   }
 
-  console.error('[Uncaught Exception]:', error);
+  logger.error(
+    {
+      err: error,
+      method: req.method,
+      path: req.path,
+      statusCode: 500,
+    },
+    'Erro interno não tratado.',
+  );
 
   return res.status(500).json({
     status: 'error',

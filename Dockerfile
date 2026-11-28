@@ -53,6 +53,11 @@ COPY prisma.config.ts ./
 COPY src/main/config/swagger-output.json \
   ./dist/src/main/config/swagger-output.json
 
+# Executar a API com usuário sem privilégios
+RUN chown -R node:node /app
+
+USER node
+
 EXPOSE 3333
 
 CMD ["node", "dist/src/main/server.js"]
