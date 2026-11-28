@@ -1,0 +1,73 @@
+
+name: PokeManager CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality-and-tests:
+    name: Lint, TypeScript e Testes
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: pokemanager_test
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U postgres -d pokemanager_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      NODE_ENV: test
+      PORT: 3333
+
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pokemanager_test?schema=public
+
+      JWT_SECRET: pokemanager-ci-secret-key-for-testing-only-2026
+      JWT_EXPIRES_IN: 15m
+      REFRESH_TOKEN_EXPIRES_DAYS: 7
+
+      CORS_ORIGIN: http://localhost:3333
+      USE_EXTERNAL_API: "false"
+
+    steps:
+      - name: Baixar o codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Gerar Prisma Client
+        run: npx prisma generate
+
+      - name: Verificar ESLint
+        run: npm run lint
+
+      - name: Verificar TypeScript
+        run: npx tsc --noEmit -p tsconfig.test.json
+
+      - name: Verificar build
+        run: npm run build
+
+      - name: Aplicar migrations no banco de testes
+        run: npx prisma migrate deploy
+
+      - name: Executar testes automatizados
+        run: npm run test:ci

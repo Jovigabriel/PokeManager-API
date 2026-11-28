@@ -1,41 +1,69 @@
+
 services:
   app:
     build:
       context: .
       dockerfile: Dockerfile
+      target: runner
     container_name: pokemanager-app
     restart: unless-stopped
+
     env_file:
       - .env
+
+    environment:
+      NODE_ENV: production
+      PORT: 3333
+      DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public"
+
     ports:
-      - '${PORT}:3333'
+      - "${PORT:-3333}:3333"
+
     depends_on:
-      - postgres
-    volumes:
-      - .:/app
-      - /app/node_modules
+      postgres:
+        condition: service_healthy
+
+    command:
+      - sh
+      - -c
+      - npx prisma migrate deploy && node dist/src/main/server.js
 
   postgres:
     image: postgres:16
     container_name: pokemanager-postgres
     restart: unless-stopped
+
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+
     ports:
-      - '${POSTGRES_PORT}:5432'
+      - "${POSTGRES_PORT:-5432}:5432"
+
     volumes:
       - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
 
   adminer:
     image: adminer
     container_name: pokemanager-adminer
     restart: unless-stopped
+
     ports:
-      - '8080:8080'
+      - "8080:8080"
+
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
 
 volumes:
   postgres_data:

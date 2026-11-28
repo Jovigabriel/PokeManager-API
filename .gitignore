@@ -2,5 +2,7 @@
 /exercicios
 /dist
 .env
+.env.test
 /generated/prisma
 .vscode/
+coverage/

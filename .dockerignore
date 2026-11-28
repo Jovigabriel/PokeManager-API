@@ -1,0 +1,36 @@
+# Dependências instaladas na máquina
+node_modules
+
+# Arquivos gerados pelo TypeScript
+dist
+
+# Relatórios de testes
+coverage
+
+# Controle de versão
+.git
+.github
+.gitignore
+
+# Arquivos com variáveis e segredos
+.env
+.env.*
+!.env.example
+
+# Testes e configurações de testes
+tests
+jest.config.ts
+jest.config.js
+jest.config.cjs
+tsconfig.test.json
+
+# Documentação e arquivos temporários
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+
+# Arquivos compactados
+*.zip
