@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import jwt from 'jsonwebtoken';
 
 import { ITokenProvider, TokenPayload } from '@domain/providers/token-provider';
@@ -13,6 +15,7 @@ export class JwtTokenProvider implements ITokenProvider {
       env.JWT_SECRET,
       {
         subject: payload.sub,
+        jwtid: randomUUID(),
         expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'],
       },
     );

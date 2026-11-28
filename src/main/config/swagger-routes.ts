@@ -71,7 +71,8 @@ swaggerRoutes.get('/api/v1/pokemons/:id', (_req, _res) => {
 swaggerRoutes.post('/api/v1/pokemons', (_req, _res) => {
   /*
     #swagger.tags = ['Pokemons']
-    #swagger.summary = 'Cadastrar Pokémon'
+    #swagger.description = 'Somente GYM_LEADER ou ADMIN podem cadastrar Pokémons.'
+      #swagger.summary = 'Cadastrar Pokémon'
 
     #swagger.requestBody = {
       required: true,
@@ -101,13 +102,19 @@ swaggerRoutes.post('/api/v1/pokemons', (_req, _res) => {
     #swagger.responses[400] = {
       description: 'Dados inválidos'
     }
+    #swagger.security = [{ "bearerAuth": [] }]
+
+    #swagger.responses[401] = { description: 'Token ausente ou inválido' }
+    #swagger.responses[403] = { description: 'Sem permissão' }
+
   */
 });
 
 swaggerRoutes.put('/api/v1/pokemons/:id', (_req, _res) => {
   /*
     #swagger.tags = ['Pokemons']
-    #swagger.summary = 'Atualizar Pokémon'
+    #swagger.description = 'Somente GYM_LEADER ou ADMIN podem modificar Pokémons.'
+      #swagger.summary = 'Atualizar Pokémon'
 
     #swagger.parameters['id'] = {
       in: 'path',
@@ -147,6 +154,11 @@ swaggerRoutes.put('/api/v1/pokemons/:id', (_req, _res) => {
     #swagger.responses[404] = {
       description: 'Pokémon não encontrado'
     }
+    #swagger.security = [{ "bearerAuth": [] }]
+
+    #swagger.responses[401] = { description: 'Token ausente ou inválido' }
+    #swagger.responses[403] = { description: 'Sem permissão' }
+
   */
 });
 
@@ -154,7 +166,7 @@ swaggerRoutes.patch('/api/v1/pokemons/:id/level', (_req, _res) => {
   /*
     #swagger.tags = ['Pokemons']
     #swagger.summary = 'Atualizar nível do Pokémon'
-    #swagger.description = 'Atualiza apenas o nível de um Pokémon específico.'
+    #swagger.description = 'Somente GYM_LEADER ou ADMIN podem modificar o nível.'
 
     #swagger.parameters['id'] = {
       in: 'path',
@@ -194,13 +206,19 @@ swaggerRoutes.patch('/api/v1/pokemons/:id/level', (_req, _res) => {
     #swagger.responses[404] = {
       description: 'Pokémon não encontrado'
     }
+    #swagger.security = [{ "bearerAuth": [] }]
+
+    #swagger.responses[401] = { description: 'Token ausente ou inválido' }
+    #swagger.responses[403] = { description: 'Sem permissão' }
+
   */
 });
 
 swaggerRoutes.delete('/api/v1/pokemons/:id', (_req, _res) => {
   /*
     #swagger.tags = ['Pokemons']
-    #swagger.summary = 'Remover Pokémon'
+    #swagger.description = 'Somente GYM_LEADER ou ADMIN podem modificar Pokémons.'
+      #swagger.summary = 'Remover Pokémon'
 
     #swagger.parameters['id'] = {
       in: 'path',
@@ -216,6 +234,11 @@ swaggerRoutes.delete('/api/v1/pokemons/:id', (_req, _res) => {
     #swagger.responses[404] = {
       description: 'Pokémon não encontrado'
     }
+    #swagger.security = [{ "bearerAuth": [] }]
+
+    #swagger.responses[401] = { description: 'Token ausente ou inválido' }
+    #swagger.responses[403] = { description: 'Sem permissão' }
+
   */
 });
 
@@ -508,7 +531,7 @@ swaggerRoutes.post('/api/v1/trainers/:trainerId/captures', (_req, _res) => {
   /*
       #swagger.tags = ['Trainers']
       #swagger.summary = 'Capturar Pokémon por ID de treinador'
-      #swagger.description = 'Endpoint legado de captura utilizando trainerId na URL.'
+      #swagger.description = 'Exige JWT do próprio treinador ou perfil GYM_LEADER/ADMIN.'
 
       #swagger.parameters['trainerId'] = {
         in: 'path',
@@ -546,7 +569,12 @@ swaggerRoutes.post('/api/v1/trainers/:trainerId/captures', (_req, _res) => {
       #swagger.responses[503] = {
         description: 'PokéAPI indisponível ou timeout'
       }
-    */
+      #swagger.security = [{ "bearerAuth": [] }]
+
+    #swagger.responses[401] = { description: 'Token ausente ou inválido' }
+    #swagger.responses[403] = { description: 'Sem permissão' }
+
+  */
 });
 
 swaggerRoutes.get('/api/v1/trainers/:trainerId/team', (_req, _res) => {
@@ -635,7 +663,7 @@ swaggerRoutes.delete('/api/v1/trainers/:trainerId', (_req, _res) => {
   /*
     #swagger.tags = ['Trainers']
     #swagger.summary = 'Excluir treinador'
-    #swagger.description = 'Exclui o treinador e mantém seus Pokémons cadastrados sem associação.'
+    #swagger.description = 'Somente ADMIN pode excluir treinadores.'
 
     #swagger.parameters['trainerId'] = {
       in: 'path',
@@ -651,6 +679,11 @@ swaggerRoutes.delete('/api/v1/trainers/:trainerId', (_req, _res) => {
     #swagger.responses[404] = {
       description: 'Treinador não encontrado'
     }
+    #swagger.security = [{ "bearerAuth": [] }]
+
+    #swagger.responses[401] = { description: 'Token ausente ou inválido' }
+    #swagger.responses[403] = { description: 'Sem permissão' }
+
   */
 });
 

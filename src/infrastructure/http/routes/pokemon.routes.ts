@@ -1,8 +1,13 @@
 import { Router } from 'express';
 
+import { ensureAuthenticated } from '@infrastructure/http/middlewares/ensureAuthenticated';
+import { ensureRole } from '@infrastructure/http/middlewares/ensureRole';
 import { validateRequest } from '@infrastructure/http/middlewares/validateRequest';
 import {
+  createPokemonSchema,
   listPokemonsSchema,
+  pokemonIdParamSchema,
+  updatePokemonSchema,
   updatePokemonLevelSchema,
 } from '@infrastructure/http/validators/pokemonSchemas';
 import { makePokemonController } from '@main/factories/makePokemonController.factory';
@@ -53,7 +58,7 @@ pokemonRoutes.get('/', validateRequest(listPokemonsSchema), (req, res) => {
   return pokemonController.list(req, res);
 });
 
-pokemonRoutes.get('/:id', (req, res) => {
+pokemonRoutes.get('/:id', validateRequest(pokemonIdParamSchema), (req, res) => {
   /*
     #swagger.tags = ['Pokemons']
     #swagger.summary = 'Buscar Pokémon por ID'
@@ -79,8 +84,13 @@ pokemonRoutes.get('/:id', (req, res) => {
   return pokemonController.getById(req, res);
 });
 
-pokemonRoutes.post('/', (req, res) => {
-  /*
+pokemonRoutes.post(
+  '/',
+  ensureAuthenticated,
+  ensureRole('GYM_LEADER', 'ADMIN'),
+  validateRequest(createPokemonSchema),
+  (req, res) => {
+    /*
     #swagger.tags = ['Pokemons']
     #swagger.summary = 'Cadastrar Pokémon'
     #swagger.description = 'Adiciona um novo Pokémon ao catálogo local.'
@@ -105,11 +115,17 @@ pokemonRoutes.post('/', (req, res) => {
     }
   */
 
-  return pokemonController.create(req, res);
-});
+    return pokemonController.create(req, res);
+  },
+);
 
-pokemonRoutes.put('/:id', (req, res) => {
-  /*
+pokemonRoutes.put(
+  '/:id',
+  ensureAuthenticated,
+  ensureRole('GYM_LEADER', 'ADMIN'),
+  validateRequest(updatePokemonSchema),
+  (req, res) => {
+    /*
     #swagger.tags = ['Pokemons']
     #swagger.summary = 'Atualizar Pokémon'
     #swagger.description = 'Atualiza os dados de um Pokémon existente.'
@@ -146,11 +162,14 @@ pokemonRoutes.put('/:id', (req, res) => {
     }
   */
 
-  return pokemonController.update(req, res);
-});
+    return pokemonController.update(req, res);
+  },
+);
 
 pokemonRoutes.patch(
   '/:id/level',
+  ensureAuthenticated,
+  ensureRole('GYM_LEADER', 'ADMIN'),
   validateRequest(updatePokemonLevelSchema),
   (req, res) => {
     /*
@@ -201,8 +220,13 @@ pokemonRoutes.patch(
   },
 );
 
-pokemonRoutes.delete('/:id', (req, res) => {
-  /*
+pokemonRoutes.delete(
+  '/:id',
+  ensureAuthenticated,
+  ensureRole('GYM_LEADER', 'ADMIN'),
+  validateRequest(pokemonIdParamSchema),
+  (req, res) => {
+    /*
     #swagger.tags = ['Pokemons']
     #swagger.summary = 'Remover Pokémon'
     #swagger.description = 'Remove um Pokémon do catálogo pelo ID.'
@@ -224,7 +248,8 @@ pokemonRoutes.delete('/:id', (req, res) => {
     }
   */
 
-  return pokemonController.delete(req, res);
-});
+    return pokemonController.delete(req, res);
+  },
+);
 
 export { pokemonRoutes };

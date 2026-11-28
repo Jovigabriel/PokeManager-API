@@ -83,15 +83,26 @@
           "Pokemons"
         ],
         "summary": "Cadastrar Pokémon",
-        "description": "",
+        "description": "Somente GYM_LEADER ou ADMIN podem cadastrar Pokémons.",
         "responses": {
           "201": {
             "description": "Pokémon criado com sucesso"
           },
           "400": {
             "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Token ausente ou inválido"
+          },
+          "403": {
+            "description": "Sem permissão"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -148,7 +159,7 @@
           "Pokemons"
         ],
         "summary": "Atualizar Pokémon",
-        "description": "",
+        "description": "Somente GYM_LEADER ou ADMIN podem modificar Pokémons.",
         "parameters": [
           {
             "name": "id",
@@ -167,10 +178,21 @@
           "400": {
             "description": "Dados inválidos"
           },
+          "401": {
+            "description": "Token ausente ou inválido"
+          },
+          "403": {
+            "description": "Sem permissão"
+          },
           "404": {
             "description": "Pokémon não encontrado"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -198,7 +220,7 @@
           "Pokemons"
         ],
         "summary": "Remover Pokémon",
-        "description": "",
+        "description": "Somente GYM_LEADER ou ADMIN podem modificar Pokémons.",
         "parameters": [
           {
             "name": "id",
@@ -214,10 +236,21 @@
           "204": {
             "description": "Pokémon removido com sucesso"
           },
+          "401": {
+            "description": "Token ausente ou inválido"
+          },
+          "403": {
+            "description": "Sem permissão"
+          },
           "404": {
             "description": "Pokémon não encontrado"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/pokemons/{id}/level": {
@@ -226,7 +259,7 @@
           "Pokemons"
         ],
         "summary": "Atualizar nível do Pokémon",
-        "description": "Atualiza apenas o nível de um Pokémon específico.",
+        "description": "Somente GYM_LEADER ou ADMIN podem modificar o nível.",
         "parameters": [
           {
             "name": "id",
@@ -245,10 +278,21 @@
           "400": {
             "description": "Nível inválido"
           },
+          "401": {
+            "description": "Token ausente ou inválido"
+          },
+          "403": {
+            "description": "Sem permissão"
+          },
           "404": {
             "description": "Pokémon não encontrado"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -554,7 +598,7 @@
           "Trainers"
         ],
         "summary": "Capturar Pokémon por ID de treinador",
-        "description": "Endpoint legado de captura utilizando trainerId na URL.",
+        "description": "Exige JWT do próprio treinador ou perfil GYM_LEADER/ADMIN.",
         "parameters": [
           {
             "name": "trainerId",
@@ -570,6 +614,12 @@
           "201": {
             "description": "Pokémon capturado com sucesso"
           },
+          "401": {
+            "description": "Token ausente ou inválido"
+          },
+          "403": {
+            "description": "Sem permissão"
+          },
           "404": {
             "description": "Treinador ou Pokémon não encontrado"
           },
@@ -580,6 +630,11 @@
             "description": "PokéAPI indisponível ou timeout"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -691,7 +746,7 @@
           "Trainers"
         ],
         "summary": "Excluir treinador",
-        "description": "Exclui o treinador e mantém seus Pokémons cadastrados sem associação.",
+        "description": "Somente ADMIN pode excluir treinadores.",
         "parameters": [
           {
             "name": "trainerId",
@@ -707,10 +762,21 @@
           "204": {
             "description": "Treinador excluído com sucesso"
           },
+          "401": {
+            "description": "Token ausente ou inválido"
+          },
+          "403": {
+            "description": "Sem permissão"
+          },
           "404": {
             "description": "Treinador não encontrado"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     }
   },

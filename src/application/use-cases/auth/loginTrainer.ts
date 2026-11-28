@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { UnauthorizedError } from '@domain/errors/unauthorized.error';
+import { env } from '@main/config/env';
 import { IHashProvider } from '@domain/providers/hash-provider';
 import { ITokenProvider } from '@domain/providers/token-provider';
 import { IRefreshTokenRepository } from '@domain/repositories/refresh-token-repository';
@@ -48,7 +49,7 @@ export class LoginTrainerUseCase {
     const refreshToken = randomUUID();
 
     const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 7);
+    expiresAt.setDate(expiresAt.getDate() + env.REFRESH_TOKEN_EXPIRES_DAYS);
 
     await this.refreshTokenRepository.create({
       token: refreshToken,

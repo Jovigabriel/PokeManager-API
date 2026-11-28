@@ -3,16 +3,26 @@ import { Router } from 'express';
 import { makeTrainerController } from '@main/factories/makeTrainerController.factory';
 
 import { ensureAuthenticated } from '../middlewares/ensureAuthenticated';
+import { ensureOwnerOrRole } from '../middlewares/ensureOwnerOrRole';
 import { ensureRole } from '../middlewares/ensureRole';
 import { validateRequest } from '../middlewares/validateRequest';
-import { updateTrainerRoleSchema } from '../validators/trainerSchemas';
+import {
+  capturePokemonSchema,
+  trainerIdParamSchema,
+  updateTrainerRoleSchema,
+} from '../validators/trainerSchemas';
 
 export const trainerRoutes = Router();
 
 const trainerController = makeTrainerController();
 
-trainerRoutes.post('/:trainerId/captures', (req, res) => {
-  /*
+trainerRoutes.post(
+  '/:trainerId/captures',
+  ensureAuthenticated,
+  validateRequest(capturePokemonSchema),
+  ensureOwnerOrRole,
+  (req, res) => {
+    /*
       #swagger.tags = ['Trainers']
       #swagger.summary = 'Capturar Pokémon para um treinador'
 
@@ -47,8 +57,9 @@ trainerRoutes.post('/:trainerId/captures', (req, res) => {
       }
     */
 
-  return trainerController.capture(req, res);
-});
+    return trainerController.capture(req, res);
+  },
+);
 
 trainerRoutes.get('/:trainerId/team', (req, res) => {
   /*
@@ -126,8 +137,13 @@ trainerRoutes.patch(
   },
 );
 
-trainerRoutes.delete('/:trainerId', (req, res) => {
-  /*
+trainerRoutes.delete(
+  '/:trainerId',
+  ensureAuthenticated,
+  ensureRole('ADMIN'),
+  validateRequest(trainerIdParamSchema),
+  (req, res) => {
+    /*
       #swagger.tags = ['Trainers']
       #swagger.summary = 'Excluir treinador'
 
@@ -140,5 +156,6 @@ trainerRoutes.delete('/:trainerId', (req, res) => {
       }
     */
 
-  return trainerController.delete(req, res);
-});
+    return trainerController.delete(req, res);
+  },
+);
