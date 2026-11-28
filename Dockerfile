@@ -1,3 +1,4 @@
+
 # Etapa 1 — Compilação do TypeScript
 FROM node:20-alpine AS builder
 
@@ -29,6 +30,7 @@ COPY prisma ./prisma
 COPY prisma.config.ts ./
 
 RUN npm ci --omit=dev
+
 RUN DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder?schema=public" npx prisma generate
 
 
@@ -48,16 +50,13 @@ COPY --from=builder /app/dist ./dist
 COPY prisma ./prisma
 COPY prisma.config.ts ./
 
-# O TypeScript não copia automaticamente arquivos JSON.
-# Incluímos a documentação gerada para o Swagger funcionar.
-COPY src/main/config/swagger-output.json \
-  ./dist/src/main/config/swagger-output.json
+COPY src/main/config/swagger-output.json ./dist/src/main/config/swagger-output.json
 
-# Executar a API com usuário sem privilégios
+# Executar sem privilégios de administrador
 RUN chown -R node:node /app
-
 USER node
 
 EXPOSE 3333
 
-CMD ["node", "dist/src/main/server.js"]
+# Aplicar migrations e iniciar a API
+CMD ["sh", "-c", "npx prisma migrate deploy && exec node dist/src/main/server.js"]
