@@ -12,8 +12,8 @@ const doc = {
 
   servers: [
     {
-      url: 'http://localhost:3333',
-      description: 'Servidor local',
+      url: '/',
+      description: 'Servidor atual (local ou produção)',
     },
   ],
 
