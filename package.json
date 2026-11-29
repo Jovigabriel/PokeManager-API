@@ -8,7 +8,7 @@
     "build": "tsc && tsc-alias",
     "lint": "eslint src --ext .ts",
     "swagger": "tsx src/main/config/swagger-generator.ts",
-    "test": "jest --runInBand",
+    "test": "dotenv -e .env.test -- jest --runInBand",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage --runInBand",
     "test:ci": "jest --ci --runInBand",
