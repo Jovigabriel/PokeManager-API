@@ -1,8 +1,4 @@
-
-import {
-  IPokeApiGateway,
-  PokeApiPokemonData,
-} from '@domain/gateways/poke-api-gateway';
+import { IPokeApiGateway, PokeApiPokemonData } from '@domain/gateways/poke-api-gateway';
 
 export class FakePokeApiGateway implements IPokeApiGateway {
   async findByName(name: string): Promise<PokeApiPokemonData> {

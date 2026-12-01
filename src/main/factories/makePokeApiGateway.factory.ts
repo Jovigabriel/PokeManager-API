@@ -10,5 +10,5 @@ export function makePokeApiGateway(): IPokeApiGateway {
     return new InMemoryPokemonGateway();
   }
 
-  return new PokeApiGateway();
+  return new PokeApiGateway(env.POKE_API_BASE_URL);
 }

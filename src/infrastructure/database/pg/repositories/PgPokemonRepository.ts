@@ -1,8 +1,5 @@
 import { Pokemon } from '@domain/entities/pokemon';
-import {
-  IPokemonRepository,
-  ListPokemonsParams,
-} from '@domain/repositories/pokemon-repository';
+import { IPokemonRepository, ListPokemonsParams } from '@domain/repositories/pokemon-repository';
 import { pool } from '@infrastructure/database/pg/pg';
 
 interface PokemonRow {

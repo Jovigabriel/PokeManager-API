@@ -20,9 +20,7 @@ describe('CapturePokemonUseCase', () => {
     pokemonRepository = new InMemoryPokemonRepository();
     pokeApiGateway = new FakePokeApiGateway();
 
-    const createTrainerUseCase = new CreateTrainerUseCase(
-      trainerRepository,
-    );
+    const createTrainerUseCase = new CreateTrainerUseCase(trainerRepository);
 
     const trainer = await createTrainerUseCase.execute({
       name: 'Ash Ketchum',
@@ -53,8 +51,7 @@ describe('CapturePokemonUseCase', () => {
     expect(pokemon.trainerId).toBe(trainerId);
     expect(pokemon.level).toBe(1);
 
-    const capturedPokemons =
-      await pokemonRepository.findByTrainerId(trainerId);
+    const capturedPokemons = await pokemonRepository.findByTrainerId(trainerId);
 
     expect(capturedPokemons).toHaveLength(1);
     expect(capturedPokemons[0].id).toBe(pokemon.id);
@@ -62,14 +59,7 @@ describe('CapturePokemonUseCase', () => {
 
   it('não deve permitir capturar mais de seis Pokémon', async () => {
     // Arrange: capturar seis Pokémon
-    const pokemonNames = [
-      'Pikachu',
-      'Bulbasaur',
-      'Charmander',
-      'Squirtle',
-      'Pidgey',
-      'Eevee',
-    ];
+    const pokemonNames = ['Pikachu', 'Bulbasaur', 'Charmander', 'Squirtle', 'Pidgey', 'Eevee'];
 
     for (const pokemonName of pokemonNames) {
       await capturePokemonUseCase.execute({
@@ -78,8 +68,7 @@ describe('CapturePokemonUseCase', () => {
       });
     }
 
-    const countBefore =
-      await pokemonRepository.countByTrainerId(trainerId);
+    const countBefore = await pokemonRepository.countByTrainerId(trainerId);
 
     expect(countBefore).toBe(6);
 
@@ -92,8 +81,7 @@ describe('CapturePokemonUseCase', () => {
     ).rejects.toBeInstanceOf(ConflictError);
 
     // O sétimo Pokémon não deve ser salvo
-    const countAfter =
-      await pokemonRepository.countByTrainerId(trainerId);
+    const countAfter = await pokemonRepository.countByTrainerId(trainerId);
 
     expect(countAfter).toBe(6);
   });

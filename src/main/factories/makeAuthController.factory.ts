@@ -17,10 +17,7 @@ export function makeAuthController(): AuthController {
   const hashProvider = new BcryptHashProvider();
   const tokenProvider = new JwtTokenProvider();
 
-  const registerTrainerUseCase = new RegisterTrainerUseCase(
-    trainerRepository,
-    hashProvider,
-  );
+  const registerTrainerUseCase = new RegisterTrainerUseCase(trainerRepository, hashProvider);
 
   const loginTrainerUseCase = new LoginTrainerUseCase(
     trainerRepository,
@@ -29,9 +26,7 @@ export function makeAuthController(): AuthController {
     refreshTokenRepository,
   );
 
-  const getCurrentTrainerUseCase = new GetCurrentTrainerUseCase(
-    trainerRepository,
-  );
+  const getCurrentTrainerUseCase = new GetCurrentTrainerUseCase(trainerRepository);
 
   const refreshAccessTokenUseCase = new RefreshAccessTokenUseCase(
     refreshTokenRepository,

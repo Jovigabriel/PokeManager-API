@@ -21,18 +21,13 @@ export function makeTrainerController(): TrainerController {
     pokeApiGateway,
   );
 
-  const getTrainerTeamUseCase = new GetTrainerTeamUseCase(
-    trainerRepository,
-    pokemonRepository,
-  );
+  const getTrainerTeamUseCase = new GetTrainerTeamUseCase(trainerRepository, pokemonRepository);
 
   const deleteTrainerUseCase = new DeleteTrainerUseCase(trainerRepository);
 
   const releasePokemonUseCase = new ReleasePokemonUseCase(pokemonRepository);
 
-  const updateTrainerRoleUseCase = new UpdateTrainerRoleUseCase(
-    trainerRepository,
-  );
+  const updateTrainerRoleUseCase = new UpdateTrainerRoleUseCase(trainerRepository);
 
   return new TrainerController(
     capturePokemonUseCase,

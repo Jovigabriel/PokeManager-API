@@ -1,8 +1,7 @@
-
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { RegisterTrainerUseCase } from '@application/use-cases/auth/registerTrainer';
-import { AppError } from '@domain/errors/app.error';
+import { ConflictError } from '@domain/errors/conflict.error';
 
 import { FakeHashProvider } from '../mocks/fake-hash-provider';
 import { InMemoryTrainerRepository } from '../mocks/in-memory-trainer-repository';
@@ -16,10 +15,7 @@ describe('RegisterTrainerUseCase', () => {
     trainerRepository = new InMemoryTrainerRepository();
     hashProvider = new FakeHashProvider();
 
-    registerTrainerUseCase = new RegisterTrainerUseCase(
-      trainerRepository,
-      hashProvider,
-    );
+    registerTrainerUseCase = new RegisterTrainerUseCase(trainerRepository, hashProvider);
   });
 
   it('deve cadastrar um treinador e gerar o hash da senha', async () => {
@@ -64,7 +60,7 @@ describe('RegisterTrainerUseCase', () => {
         city: 'Cerulean',
         password: 'staryu123',
       }),
-    ).rejects.toBeInstanceOf(AppError);
+    ).rejects.toBeInstanceOf(ConflictError);
 
     expect(trainerRepository.trainers).toHaveLength(1);
   });

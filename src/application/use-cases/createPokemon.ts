@@ -14,14 +14,10 @@ export class CreatePokemonUseCase {
     }
 
     if (data.trainerId) {
-      const pokemonCount = await this.pokemonRepository.countByTrainerId(
-        data.trainerId,
-      );
+      const pokemonCount = await this.pokemonRepository.countByTrainerId(data.trainerId);
 
       if (pokemonCount >= 6) {
-        throw new ConflictError(
-          'O treinador já possui o limite máximo de 6 Pokémons em seu time.',
-        );
+        throw new ConflictError('O treinador já possui o limite máximo de 6 Pokémons em seu time.');
       }
     }
 

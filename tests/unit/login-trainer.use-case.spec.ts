@@ -1,10 +1,4 @@
-import {
-  beforeEach,
-  describe,
-  expect,
-  it,
-  jest,
-} from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { LoginTrainerUseCase } from '@application/use-cases/auth/loginTrainer';
 import { RegisterTrainerUseCase } from '@application/use-cases/auth/registerTrainer';
@@ -34,13 +28,9 @@ describe('LoginTrainerUseCase', () => {
     hashProvider = new FakeHashProvider();
     tokenProvider = new FakeTokenProvider();
 
-    refreshTokenRepository =
-      new InMemoryRefreshTokenRepository();
+    refreshTokenRepository = new InMemoryRefreshTokenRepository();
 
-    const registerTrainerUseCase = new RegisterTrainerUseCase(
-      trainerRepository,
-      hashProvider,
-    );
+    const registerTrainerUseCase = new RegisterTrainerUseCase(trainerRepository, hashProvider);
 
     await registerTrainerUseCase.execute({
       name: 'Ash Ketchum',
@@ -72,17 +62,11 @@ describe('LoginTrainerUseCase', () => {
 
     expect(refreshTokenRepository.tokens).toHaveLength(1);
 
-    expect(refreshTokenRepository.tokens[0].token).toBe(
-      result.refreshToken,
-    );
+    expect(refreshTokenRepository.tokens[0].token).toBe(result.refreshToken);
 
-    expect(
-      refreshTokenRepository.tokens[0].trainerId,
-    ).toBe(trainerRepository.trainers[0].id);
+    expect(refreshTokenRepository.tokens[0].trainerId).toBe(trainerRepository.trainers[0].id);
 
-    expect(
-      refreshTokenRepository.tokens[0].expiresAt.getTime(),
-    ).toBeGreaterThan(Date.now());
+    expect(refreshTokenRepository.tokens[0].expiresAt.getTime()).toBeGreaterThan(Date.now());
   });
 
   it('não deve realizar login com senha incorreta', async () => {

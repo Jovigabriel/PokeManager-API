@@ -19,9 +19,7 @@ export function makePokemonController(): PokemonController {
 
   const updatePokemonUseCase = new UpdatePokemonUseCase(pokemonRepository);
 
-  const updatePokemonLevelUseCase = new UpdatePokemonLevelUseCase(
-    pokemonRepository,
-  );
+  const updatePokemonLevelUseCase = new UpdatePokemonLevelUseCase(pokemonRepository);
 
   const deletePokemonUseCase = new DeletePokemonUseCase(pokemonRepository);
 

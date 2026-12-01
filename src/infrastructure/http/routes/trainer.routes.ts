@@ -81,13 +81,13 @@ trainerRoutes.get('/:trainerId/team', (req, res) => {
 trainerRoutes.patch(
   '/:id/role',
   ensureAuthenticated,
-  ensureRole('GYM_LEADER', 'ADMIN'),
+  ensureRole('ADMIN'),
   validateRequest(updateTrainerRoleSchema),
   (req, res) => {
     /*
       #swagger.tags = ['Trainers']
       #swagger.summary = 'Alterar role de treinador'
-      #swagger.description = 'Altera a role de um treinador. Apenas GYM_LEADER ou ADMIN podem acessar este endpoint.'
+      #swagger.description = 'Apenas ADMIN pode alterar o perfil de um treinador, incluindo promover a GYM_LEADER ou ADMIN.'
 
       #swagger.security = [{
         "bearerAuth": []

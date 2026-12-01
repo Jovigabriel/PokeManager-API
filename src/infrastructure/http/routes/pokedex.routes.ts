@@ -8,11 +8,8 @@ const pokedexRoutes = Router();
 
 const pokedexController = makePokedexController();
 
-pokedexRoutes.get(
-  '/search',
-  validateRequest(searchPokemonSchema),
-  (req, res) => {
-    /*
+pokedexRoutes.get('/search', validateRequest(searchPokemonSchema), (req, res) => {
+  /*
       #swagger.tags = ['Pokedex']
       #swagger.summary = 'Buscar Pokémon na PokéAPI'
       #swagger.description = 'Busca um Pokémon pelo nome diretamente na PokéAPI e retorna os dados formatados.'
@@ -38,8 +35,7 @@ pokedexRoutes.get(
       }
     */
 
-    return pokedexController.search(req, res);
-  },
-);
+  return pokedexController.search(req, res);
+});
 
 export { pokedexRoutes };

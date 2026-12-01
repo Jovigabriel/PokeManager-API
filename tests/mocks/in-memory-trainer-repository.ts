@@ -1,4 +1,3 @@
-
 import { Trainer } from '@domain/entities/trainer';
 import { ITrainerRepository } from '@domain/repositories/trainer-repository';
 
@@ -14,9 +13,7 @@ export class InMemoryTrainerRepository implements ITrainerRepository {
   }
 
   async findByEmail(email: string): Promise<Trainer | null> {
-    return (
-      this.trainers.find((trainer) => trainer.email === email) ?? null
-    );
+    return this.trainers.find((trainer) => trainer.email === email) ?? null;
   }
 
   async delete(id: string): Promise<void> {
@@ -24,9 +21,7 @@ export class InMemoryTrainerRepository implements ITrainerRepository {
   }
 
   async update(trainer: Trainer): Promise<void> {
-    const index = this.trainers.findIndex(
-      (item) => item.id === trainer.id,
-    );
+    const index = this.trainers.findIndex((item) => item.id === trainer.id);
 
     if (index !== -1) {
       this.trainers[index] = trainer;

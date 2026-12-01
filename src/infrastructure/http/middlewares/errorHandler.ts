@@ -13,6 +13,19 @@ export function errorHandler(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   next: NextFunction,
 ) {
+  if ('type' in error && error.type === 'entity.too.large') {
+    logger.warn(
+      { method: req.method, path: req.path, statusCode: 413 },
+      'Corpo da requisição muito grande.',
+    );
+
+    return res.status(413).json({
+      status: 'error',
+      statusCode: 413,
+      message: 'Corpo da requisição excede o limite de 10 KB.',
+    });
+  }
+
   if (error instanceof AppError) {
     logger.warn(
       {

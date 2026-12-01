@@ -6,3 +6,4 @@
 /generated/prisma
 .vscode/
 coverage/
+.env.prod

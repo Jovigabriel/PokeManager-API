@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { Trainer } from '@domain/entities/trainer';
-import { AppError } from '@domain/errors/app.error';
+import { ConflictError } from '@domain/errors/conflict.error';
 import { IHashProvider } from '@domain/providers/hash-provider';
 import { ITrainerRepository } from '@domain/repositories/trainer-repository';
 
@@ -19,15 +19,10 @@ export class RegisterTrainerUseCase {
   ) {}
 
   async execute(data: RegisterTrainerInput): Promise<Trainer> {
-    const trainerAlreadyExists = await this.trainerRepository.findByEmail(
-      data.email,
-    );
+    const trainerAlreadyExists = await this.trainerRepository.findByEmail(data.email);
 
     if (trainerAlreadyExists) {
-      throw new AppError(
-        'Já existe um Treinador cadastrado com este e-mail.',
-        409,
-      );
+      throw new ConflictError('Já existe um Treinador cadastrado com este e-mail.');
     }
 
     const passwordHash = await this.hashProvider.hash(data.password);

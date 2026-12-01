@@ -1,8 +1,5 @@
 import { Pokemon } from '@domain/entities/pokemon';
-import {
-  IPokemonRepository,
-  ListPokemonsParams,
-} from '@domain/repositories/pokemon-repository';
+import { IPokemonRepository, ListPokemonsParams } from '@domain/repositories/pokemon-repository';
 
 export class InMemoryPokemonRepository implements IPokemonRepository {
   public items: Pokemon[] = [];
@@ -23,9 +20,7 @@ export class InMemoryPokemonRepository implements IPokemonRepository {
 
   async findByType(type: string): Promise<Pokemon[]> {
     return this.items.filter((pokemon) =>
-      pokemon.types.some(
-        (pokemonType) => pokemonType.toLowerCase() === type.toLowerCase(),
-      ),
+      pokemon.types.some((pokemonType) => pokemonType.toLowerCase() === type.toLowerCase()),
     );
   }
 
@@ -34,8 +29,7 @@ export class InMemoryPokemonRepository implements IPokemonRepository {
   }
 
   async countByTrainerId(trainerId: string): Promise<number> {
-    return this.items.filter((pokemon) => pokemon.trainerId === trainerId)
-      .length;
+    return this.items.filter((pokemon) => pokemon.trainerId === trainerId).length;
   }
 
   async list({ page, limit, type }: ListPokemonsParams): Promise<Pokemon[]> {
@@ -43,9 +37,7 @@ export class InMemoryPokemonRepository implements IPokemonRepository {
 
     if (type) {
       pokemons = pokemons.filter((pokemon) =>
-        pokemon.types.some(
-          (pokemonType) => pokemonType.toLowerCase() === type.toLowerCase(),
-        ),
+        pokemon.types.some((pokemonType) => pokemonType.toLowerCase() === type.toLowerCase()),
       );
     }
 
@@ -61,9 +53,7 @@ export class InMemoryPokemonRepository implements IPokemonRepository {
     }
 
     return this.items.filter((pokemon) =>
-      pokemon.types.some(
-        (pokemonType) => pokemonType.toLowerCase() === type.toLowerCase(),
-      ),
+      pokemon.types.some((pokemonType) => pokemonType.toLowerCase() === type.toLowerCase()),
     ).length;
   }
 

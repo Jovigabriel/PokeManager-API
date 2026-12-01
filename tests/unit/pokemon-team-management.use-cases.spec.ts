@@ -1,10 +1,4 @@
-
-import {
-  beforeEach,
-  describe,
-  expect,
-  it,
-} from '@jest/globals';
+import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { CreatePokemonUseCase } from '@application/use-cases/createPokemon';
 import { UpdatePokemonLevelUseCase } from '@application/use-cases/updatePokemonLevel';
@@ -15,10 +9,7 @@ import { InMemoryPokemonRepository } from '@infrastructure/database/in-memory/In
 import { NotFoundError } from '@domain/errors/not-found.error';
 import { AppError } from '@domain/errors/app.error';
 
-const sample = (
-  id: string,
-  trainerId: string | null,
-) => ({
+const sample = (id: string, trainerId: string | null) => ({
   id,
   name: 'pikachu',
   image: 'https://example.com/pikachu.png',
@@ -53,9 +44,7 @@ describe('Gerenciamento do time Pokémon', () => {
 
     expect(pokemon.level).toBe(15);
 
-    expect(
-      (await repo.findById('pk-1'))?.level,
-    ).toBe(15);
+    expect((await repo.findById('pk-1'))?.level).toBe(15);
   });
 
   it('não atualiza nível de Pokémon inexistente', async () => {
@@ -69,31 +58,25 @@ describe('Gerenciamento do time Pokémon', () => {
     });
   });
 
-  it.each([0, -3])(
-    'rejeita nível inválido %i',
-    async (invalidLevel) => {
-      await create.execute(sample('pk-1', 'ash'));
+  it.each([0, -3])('rejeita nível inválido %i', async (invalidLevel) => {
+    await create.execute(sample('pk-1', 'ash'));
 
-      await expect(
-        level.execute({
-          id: 'pk-1',
-          level: invalidLevel,
-        }),
-      ).rejects.toThrow(
-        'Pokemon level must be greater than zero',
-      );
+    await expect(
+      level.execute({
+        id: 'pk-1',
+        level: invalidLevel,
+      }),
+    ).rejects.toThrow('Pokemon level must be greater than zero');
 
-      expect(
-        (await repo.findById('pk-1'))?.level,
-      ).toBe(1);
-    },
-  );
+    expect((await repo.findById('pk-1'))?.level).toBe(1);
+  });
 
   it('permite ao dono liberar um Pokémon', async () => {
     await create.execute(sample('pk-1', 'ash'));
 
     await release.execute({
       trainerId: 'ash',
+      currentUserRole: 'TRAINER',
       captureId: 'pk-1',
     });
 
@@ -104,6 +87,7 @@ describe('Gerenciamento do time Pokémon', () => {
     await expect(
       release.execute({
         trainerId: 'ash',
+        currentUserRole: 'TRAINER',
         captureId: 'missing',
       }),
     ).rejects.toBeInstanceOf(NotFoundError);
@@ -115,6 +99,7 @@ describe('Gerenciamento do time Pokémon', () => {
     await expect(
       release.execute({
         trainerId: 'misty',
+        currentUserRole: 'TRAINER',
         captureId: 'pk-1',
       }),
     ).rejects.toMatchObject({
@@ -130,10 +115,37 @@ describe('Gerenciamento do time Pokémon', () => {
     await expect(
       release.execute({
         trainerId: 'ash',
+        currentUserRole: 'TRAINER',
         captureId: 'pk-1',
       }),
     ).rejects.toBeInstanceOf(AppError);
 
     expect(await repo.findById('pk-1')).not.toBeNull();
+  });
+
+  it('ADMIN pode liberar Pokémon de outro treinador', async () => {
+    await create.execute(sample('pk-admin', 'ash'));
+
+    await release.execute({
+      trainerId: 'admin-user',
+      currentUserRole: 'ADMIN',
+      captureId: 'pk-admin',
+    });
+
+    expect(await repo.findById('pk-admin')).toBeNull();
+  });
+
+  it('GYM_LEADER não pode liberar Pokémon de outro treinador', async () => {
+    await create.execute(sample('pk-gym', 'ash'));
+
+    await expect(
+      release.execute({
+        trainerId: 'gym-user',
+        currentUserRole: 'GYM_LEADER',
+        captureId: 'pk-gym',
+      }),
+    ).rejects.toMatchObject({ statusCode: 403 });
+
+    expect(await repo.findById('pk-gym')).not.toBeNull();
   });
 });

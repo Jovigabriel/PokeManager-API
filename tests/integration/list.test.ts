@@ -1,21 +1,11 @@
-
-import {
-  afterAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-} from '@jest/globals';
+import { afterAll, beforeEach, describe, expect, it } from '@jest/globals';
 
 import request from 'supertest';
 
 import { app } from '@main/app';
 import { prisma } from '@infrastructure/database/prisma/prisma';
 
-import {
-  cleanTestDatabase,
-  disconnectTestDatabase,
-} from '../helpers/test-database';
+import { cleanTestDatabase, disconnectTestDatabase } from '../helpers/test-database';
 
 describe('GET /api/v1/pokemons', () => {
   beforeEach(async () => {
@@ -63,9 +53,7 @@ describe('GET /api/v1/pokemons', () => {
       ],
     });
 
-    const response = await request(app)
-      .get('/api/v1/pokemons')
-      .query({ page: 1, limit: 10 });
+    const response = await request(app).get('/api/v1/pokemons').query({ page: 1, limit: 10 });
 
     expect(response.status).toBe(200);
 
@@ -76,9 +64,7 @@ describe('GET /api/v1/pokemons', () => {
       total: 2,
     });
 
-    const names = response.body.data.map(
-      (pokemon: { name: string }) => pokemon.name,
-    );
+    const names = response.body.data.map((pokemon: { name: string }) => pokemon.name);
 
     expect(names).toContain('pikachu');
     expect(names).toContain('charmander');
@@ -108,9 +94,7 @@ describe('GET /api/v1/pokemons', () => {
       ],
     });
 
-    const response = await request(app)
-      .get('/api/v1/pokemons')
-      .query({ type: 'electric' });
+    const response = await request(app).get('/api/v1/pokemons').query({ type: 'electric' });
 
     expect(response.status).toBe(200);
     expect(response.body.data).toHaveLength(1);

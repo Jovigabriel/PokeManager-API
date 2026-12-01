@@ -54,10 +54,7 @@ export class PgTrainerRepository implements IPgTrainerRepository {
         'code' in error &&
         error.code === '23505'
       ) {
-        throw new AppError(
-          'Já existe um Treinador cadastrado com este e-mail.',
-          409,
-        );
+        throw new AppError('Já existe um Treinador cadastrado com este e-mail.', 409);
       }
 
       throw error;
@@ -92,10 +89,7 @@ export class PgTrainerRepository implements IPgTrainerRepository {
         'code' in error &&
         error.code === '23505'
       ) {
-        throw new AppError(
-          'Já existe um Treinador cadastrado com este e-mail.',
-          409,
-        );
+        throw new AppError('Já existe um Treinador cadastrado com este e-mail.', 409);
       }
 
       throw error;

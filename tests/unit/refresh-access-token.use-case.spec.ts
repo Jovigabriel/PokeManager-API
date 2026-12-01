@@ -1,11 +1,4 @@
-
-import {
-  beforeEach,
-  describe,
-  expect,
-  it,
-  jest,
-} from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { RefreshAccessTokenUseCase } from '@application/use-cases/auth/refreshAccessToken';
 import { CreateTrainerUseCase } from '@application/use-cases/createTrainer';
@@ -31,14 +24,11 @@ describe('RefreshAccessTokenUseCase', () => {
 
   beforeEach(async () => {
     trainerRepository = new InMemoryTrainerRepository();
-    refreshTokenRepository =
-      new InMemoryRefreshTokenRepository();
+    refreshTokenRepository = new InMemoryRefreshTokenRepository();
 
     tokenProvider = new FakeTokenProvider();
 
-    const createTrainerUseCase = new CreateTrainerUseCase(
-      trainerRepository,
-    );
+    const createTrainerUseCase = new CreateTrainerUseCase(trainerRepository);
 
     const trainer = await createTrainerUseCase.execute({
       name: 'Ash Ketchum',
@@ -65,40 +55,27 @@ describe('RefreshAccessTokenUseCase', () => {
       expiresAt: new Date(Date.now() + 60_000),
     });
 
-    const result = await refreshAccessTokenUseCase.execute(
-      oldRefreshToken,
-    );
+    const result = await refreshAccessTokenUseCase.execute(oldRefreshToken);
 
-    expect(result.accessToken).toBe(
-      `fake-token-${trainerId}-TRAINER`,
-    );
+    expect(result.accessToken).toBe(`fake-token-${trainerId}-TRAINER`);
 
     expect(result.refreshToken).toEqual(expect.any(String));
     expect(result.refreshToken).not.toBe(oldRefreshToken);
 
-    expect(
-      await refreshTokenRepository.findByToken(oldRefreshToken),
-    ).toBeNull();
+    expect(await refreshTokenRepository.findByToken(oldRefreshToken)).toBeNull();
 
-    const newStoredToken =
-      await refreshTokenRepository.findByToken(
-        result.refreshToken,
-      );
+    const newStoredToken = await refreshTokenRepository.findByToken(result.refreshToken);
 
     expect(newStoredToken).not.toBeNull();
     expect(newStoredToken?.trainerId).toBe(trainerId);
-    expect(
-      newStoredToken?.expiresAt.getTime(),
-    ).toBeGreaterThan(Date.now());
+    expect(newStoredToken?.expiresAt.getTime()).toBeGreaterThan(Date.now());
 
     expect(refreshTokenRepository.tokens).toHaveLength(1);
   });
 
   it('não deve renovar um refresh token inexistente', async () => {
     await expect(
-      refreshAccessTokenUseCase.execute(
-        'refresh-token-inexistente',
-      ),
+      refreshAccessTokenUseCase.execute('refresh-token-inexistente'),
     ).rejects.toBeInstanceOf(UnauthorizedError);
 
     expect(refreshTokenRepository.tokens).toHaveLength(0);
@@ -113,17 +90,11 @@ describe('RefreshAccessTokenUseCase', () => {
       expiresAt: new Date(Date.now() - 60_000),
     });
 
-    await expect(
-      refreshAccessTokenUseCase.execute(
-        expiredRefreshToken,
-      ),
-    ).rejects.toBeInstanceOf(UnauthorizedError);
+    await expect(refreshAccessTokenUseCase.execute(expiredRefreshToken)).rejects.toBeInstanceOf(
+      UnauthorizedError,
+    );
 
-    expect(
-      await refreshTokenRepository.findByToken(
-        expiredRefreshToken,
-      ),
-    ).toBeNull();
+    expect(await refreshTokenRepository.findByToken(expiredRefreshToken)).toBeNull();
 
     expect(refreshTokenRepository.tokens).toHaveLength(0);
   });
@@ -139,13 +110,11 @@ describe('RefreshAccessTokenUseCase', () => {
 
     await trainerRepository.delete(trainerId);
 
-    await expect(
-      refreshAccessTokenUseCase.execute(oldRefreshToken),
-    ).rejects.toBeInstanceOf(UnauthorizedError);
+    await expect(refreshAccessTokenUseCase.execute(oldRefreshToken)).rejects.toBeInstanceOf(
+      UnauthorizedError,
+    );
 
-    expect(
-      await refreshTokenRepository.findByToken(oldRefreshToken),
-    ).toBeNull();
+    expect(await refreshTokenRepository.findByToken(oldRefreshToken)).toBeNull();
 
     expect(refreshTokenRepository.tokens).toHaveLength(0);
   });

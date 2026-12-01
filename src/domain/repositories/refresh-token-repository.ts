@@ -7,11 +7,7 @@ export interface RefreshTokenData {
 }
 
 export interface IRefreshTokenRepository {
-  create(data: {
-    token: string;
-    trainerId: string;
-    expiresAt: Date;
-  }): Promise<RefreshTokenData>;
+  create(data: { token: string; trainerId: string; expiresAt: Date }): Promise<RefreshTokenData>;
 
   findByToken(token: string): Promise<RefreshTokenData | null>;
 

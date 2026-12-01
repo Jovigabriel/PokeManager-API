@@ -1,7 +1,4 @@
-import {
-  ITokenProvider,
-  TokenPayload,
-} from '@domain/providers/token-provider';
+import { ITokenProvider, TokenPayload } from '@domain/providers/token-provider';
 
 export class FakeTokenProvider implements ITokenProvider {
   generate(payload: TokenPayload): string {
@@ -25,12 +22,7 @@ export class FakeTokenProvider implements ITokenProvider {
     const sub = content.slice(0, lastSeparator);
     const role = content.slice(lastSeparator + 1);
 
-    if (
-      !sub ||
-      (role !== 'TRAINER' &&
-        role !== 'GYM_LEADER' &&
-        role !== 'ADMIN')
-    ) {
+    if (!sub || (role !== 'TRAINER' && role !== 'GYM_LEADER' && role !== 'ADMIN')) {
       throw new Error('Token inválido.');
     }
 

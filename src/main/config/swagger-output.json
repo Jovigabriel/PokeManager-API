@@ -684,7 +684,7 @@
           "Trainers"
         ],
         "summary": "Alterar role do treinador",
-        "description": "Altera a role de um treinador. Apenas GYM_LEADER ou ADMIN podem acessar este endpoint.",
+        "description": "Altera a role de um treinador. Apenas ADMIN pode acessar este endpoint.",
         "parameters": [
           {
             "name": "id",
@@ -777,6 +777,186 @@
             "bearerAuth": []
           }
         ]
+      }
+    },
+    "/api/v1/admin/trainers": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Listar treinadores (somente ADMIN)",
+        "description": "Consulta paginada dos treinadores cadastrados. Retorna somente id, name, email, city e role. Exige JWT com perfil ADMIN.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Página (inteiro positivo, padrão 1)",
+            "required": false,
+            "example": 1,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Itens por página (1 a 50, padrão 10)",
+            "required": false,
+            "example": 10,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de treinadores e metadados de paginação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Trainer"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "example": 10
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 2
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros de paginação inválidos"
+          },
+          "401": {
+            "description": "JWT ausente ou inválido"
+          },
+          "403": {
+            "description": "Somente ADMIN pode acessar"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/team": {
+      "get": {
+        "tags": [
+          "Trainers"
+        ],
+        "summary": "Consultar o próprio time pelo JWT",
+        "description": "Lista os Pokémon do treinador autenticado sem precisar informar seu ID.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Time do treinador autenticado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Pokemon"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT ausente ou inválido"
+          },
+          "404": {
+            "description": "Treinador não encontrado"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/stats": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Consultar estatísticas administrativas (somente ADMIN)",
+        "description": "Contagens de contas por perfil, Pokémon registrados e Pokémon atualmente associados a treinadores. Não representa histórico de capturas.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estatísticas administrativas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "totalAccounts": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "totalTrainers": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "totalGymLeaders": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "totalAdmins": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "totalPokemons": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "totalCapturedPokemons": {
+                      "type": "integer",
+                      "example": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT ausente ou inválido"
+          },
+          "403": {
+            "description": "Somente ADMIN pode acessar"
+          }
+        }
       }
     }
   },
