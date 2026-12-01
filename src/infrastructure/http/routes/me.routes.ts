@@ -8,6 +8,10 @@ export const meRoutes = Router();
 
 const trainerController = makeTrainerController();
 
+meRoutes.get('/team', ensureAuthenticated, (req, res) => {
+  return trainerController.teamMe(req, res);
+});
+
 meRoutes.post('/team/catch', ensureAuthenticated, (req, res) => {
   /*
       #swagger.tags = ['Trainers']
@@ -60,7 +64,7 @@ meRoutes.delete('/team/:captureId', ensureAuthenticated, (req, res) => {
   /*
       #swagger.tags = ['Trainers']
       #swagger.summary = 'Liberar Pokémon do treinador autenticado'
-      #swagger.description = 'Remove um Pokémon do time do treinador autenticado. O treinador só pode liberar Pokémon que pertençam ao próprio time.'
+      #swagger.description = 'Libera um Pokémon pelo ID. Treinadores e líderes somente podem liberar Pokémon próprios; ADMIN pode liberar Pokémon de qualquer treinador.'
 
       #swagger.security = [{
         "bearerAuth": []
@@ -82,7 +86,7 @@ meRoutes.delete('/team/:captureId', ensureAuthenticated, (req, res) => {
       }
 
       #swagger.responses[403] = {
-        description: 'O Pokémon não pertence ao treinador autenticado'
+        description: 'O Pokémon não pertence ao usuário autenticado e ele não é ADMIN'
       }
 
       #swagger.responses[404] = {

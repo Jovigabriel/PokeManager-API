@@ -19,23 +19,17 @@ export class CapturePokemonUseCase {
     private pokeApiGateway: IPokeApiGateway,
   ) {}
 
-  async execute({
-    trainerId,
-    pokemonName,
-  }: CapturePokemonInput): Promise<Pokemon> {
+  async execute({ trainerId, pokemonName }: CapturePokemonInput): Promise<Pokemon> {
     const trainer = await this.trainerRepository.findById(trainerId);
 
     if (!trainer) {
       throw new NotFoundError('Treinador não encontrado.');
     }
 
-    const pokemonCount =
-      await this.pokemonRepository.countByTrainerId(trainerId);
+    const pokemonCount = await this.pokemonRepository.countByTrainerId(trainerId);
 
     if (pokemonCount >= 6) {
-      throw new ConflictError(
-        'O treinador já possui o limite máximo de 6 Pokémons em seu time.',
-      );
+      throw new ConflictError('O treinador já possui o limite máximo de 6 Pokémons em seu time.');
     }
 
     const pokemonData = await this.pokeApiGateway.findByName(pokemonName);

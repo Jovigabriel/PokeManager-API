@@ -58,7 +58,7 @@ export class AuthController {
   async me(req: Request, res: Response): Promise<Response> {
     const trainer = await this.getCurrentTrainerUseCase.execute(req.user.id);
 
-    return res.status(200).json(serializeTrainer(trainer));
+    return res.status(200).json(trainer);
   }
 
   async refreshToken(req: Request, res: Response): Promise<Response> {
@@ -68,8 +68,7 @@ export class AuthController {
       throw new UnauthorizedError('Refresh token não informado.');
     }
 
-    const result =
-      await this.refreshAccessTokenUseCase.execute(currentRefreshToken);
+    const result = await this.refreshAccessTokenUseCase.execute(currentRefreshToken);
 
     res.cookie('refreshToken', result.refreshToken, {
       httpOnly: true,

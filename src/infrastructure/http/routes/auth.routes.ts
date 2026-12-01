@@ -5,20 +5,14 @@ import { makeAuthController } from '@main/factories/makeAuthController.factory';
 import { ensureAuthenticated } from '../middlewares/ensureAuthenticated';
 import { authRateLimiter } from '../middlewares/security';
 import { validateRequest } from '../middlewares/validateRequest';
-import {
-  loginTrainerSchema,
-  registerTrainerSchema,
-} from '../validators/authSchemas';
+import { loginTrainerSchema, registerTrainerSchema } from '../validators/authSchemas';
 
 export const authRoutes = Router();
 
 const authController = makeAuthController();
 
-authRoutes.post(
-  '/register',
-  validateRequest(registerTrainerSchema),
-  (req, res) => {
-    /*
+authRoutes.post('/register', validateRequest(registerTrainerSchema), (req, res) => {
+  /*
       #swagger.tags = ['Auth']
       #swagger.summary = 'Cadastrar treinador'
       #swagger.description = 'Cria uma nova conta de treinador com senha protegida por hash.'
@@ -66,16 +60,11 @@ authRoutes.post(
       }
     */
 
-    return authController.register(req, res);
-  },
-);
+  return authController.register(req, res);
+});
 
-authRoutes.post(
-  '/login',
-  authRateLimiter,
-  validateRequest(loginTrainerSchema),
-  (req, res) => {
-    /*
+authRoutes.post('/login', authRateLimiter, validateRequest(loginTrainerSchema), (req, res) => {
+  /*
       #swagger.tags = ['Auth']
       #swagger.summary = 'Autenticar treinador'
       #swagger.description = 'Valida e-mail e senha, retorna um Access Token JWT e armazena o Refresh Token em cookie HttpOnly.'
@@ -119,9 +108,8 @@ authRoutes.post(
       }
     */
 
-    return authController.login(req, res);
-  },
-);
+  return authController.login(req, res);
+});
 
 authRoutes.get('/me', ensureAuthenticated, (req, res) => {
   /*
@@ -144,12 +132,16 @@ authRoutes.get('/me', ensureAuthenticated, (req, res) => {
       #swagger.responses[404] = {
         description: 'Treinador não encontrado'
       }
+
+      #swagger.responses[429] = {
+        description: 'Muitas requisições. Tente novamente mais tarde.'
+      }
     */
 
   return authController.me(req, res);
 });
 
-authRoutes.post('/refresh-token', (req, res) => {
+authRoutes.post('/refresh-token', authRateLimiter, (req, res) => {
   /*
       #swagger.tags = ['Auth']
       #swagger.summary = 'Renovar Access Token'
@@ -161,6 +153,10 @@ authRoutes.post('/refresh-token', (req, res) => {
 
       #swagger.responses[401] = {
         description: 'Refresh Token ausente, inválido ou expirado'
+      }
+
+      #swagger.responses[429] = {
+        description: 'Muitas requisições. Tente novamente mais tarde.'
       }
     */
 
@@ -183,6 +179,10 @@ authRoutes.post('/logout', ensureAuthenticated, (req, res) => {
 
       #swagger.responses[401] = {
         description: 'Token ausente, inválido, expirado ou revogado'
+      }
+
+      #swagger.responses[429] = {
+        description: 'Muitas requisições. Tente novamente mais tarde.'
       }
     */
 

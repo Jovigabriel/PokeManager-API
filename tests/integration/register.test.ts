@@ -1,20 +1,10 @@
-
-import {
-  afterAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-} from '@jest/globals';
+import { afterAll, beforeEach, describe, expect, it } from '@jest/globals';
 
 import request from 'supertest';
 
 import { app } from '@main/app';
 
-import {
-  cleanTestDatabase,
-  disconnectTestDatabase,
-} from '../helpers/test-database';
+import { cleanTestDatabase, disconnectTestDatabase } from '../helpers/test-database';
 
 describe('POST /api/v1/auth/register', () => {
   beforeEach(async () => {
@@ -26,14 +16,12 @@ describe('POST /api/v1/auth/register', () => {
   });
 
   it('deve cadastrar um treinador e retornar HTTP 201', async () => {
-    const response = await request(app)
-      .post('/api/v1/auth/register')
-      .send({
-        name: 'Ash Ketchum',
-        email: 'ash.integration@test.com',
-        city: 'Pallet',
-        password: 'pikachu123',
-      });
+    const response = await request(app).post('/api/v1/auth/register').send({
+      name: 'Ash Ketchum',
+      email: 'ash.integration@test.com',
+      city: 'Pallet',
+      password: 'pikachu123',
+    });
 
     expect(response.status).toBe(201);
 
@@ -59,28 +47,22 @@ describe('POST /api/v1/auth/register', () => {
       password: 'staryu123',
     };
 
-    const firstResponse = await request(app)
-      .post('/api/v1/auth/register')
-      .send(trainer);
+    const firstResponse = await request(app).post('/api/v1/auth/register').send(trainer);
 
     expect(firstResponse.status).toBe(201);
 
-    const secondResponse = await request(app)
-      .post('/api/v1/auth/register')
-      .send(trainer);
+    const secondResponse = await request(app).post('/api/v1/auth/register').send(trainer);
 
     expect(secondResponse.status).toBe(409);
   });
 
   it('deve retornar HTTP 400 para dados inválidos', async () => {
-    const response = await request(app)
-      .post('/api/v1/auth/register')
-      .send({
-        name: '',
-        email: 'email-invalido',
-        city: '',
-        password: '123',
-      });
+    const response = await request(app).post('/api/v1/auth/register').send({
+      name: '',
+      email: 'email-invalido',
+      city: '',
+      password: '123',
+    });
 
     expect(response.status).toBe(400);
   });

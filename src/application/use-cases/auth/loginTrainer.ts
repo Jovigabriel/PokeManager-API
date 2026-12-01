@@ -32,10 +32,7 @@ export class LoginTrainerUseCase {
       throw new UnauthorizedError('Credenciais inválidas.');
     }
 
-    const passwordMatches = await this.hashProvider.compare(
-      data.password,
-      trainer.passwordHash,
-    );
+    const passwordMatches = await this.hashProvider.compare(data.password, trainer.passwordHash);
 
     if (!passwordMatches) {
       throw new UnauthorizedError('Credenciais inválidas.');

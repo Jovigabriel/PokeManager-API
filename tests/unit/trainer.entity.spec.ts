@@ -1,10 +1,7 @@
-
 import { describe, expect, it } from '@jest/globals';
 import { Trainer, TrainerProps } from '@domain/entities/trainer';
 
-const valid = (
-  overrides: Partial<TrainerProps> = {},
-): TrainerProps => ({
+const valid = (overrides: Partial<TrainerProps> = {}): TrainerProps => ({
   id: 'ash-id',
   name: 'Ash',
   email: 'ash@test.com',
@@ -26,46 +23,26 @@ describe('Trainer — regras da entidade', () => {
     expect(trainer.role).toBe('TRAINER');
   });
 
-  it.each(['', ' ', '\t'])(
-    'rejeita nome em branco (%p)',
-    (name) => {
-      expect(() => new Trainer(valid({ name }))).toThrow(
-        'O nome do treinador é obrigatório.',
-      );
-    },
-  );
+  it.each(['', ' ', '\t'])('rejeita nome em branco (%p)', (name) => {
+    expect(() => new Trainer(valid({ name }))).toThrow('O nome do treinador é obrigatório.');
+  });
 
-  it.each(['', ' ', '\t'])(
-    'rejeita email em branco (%p)',
-    (email) => {
-      expect(() => new Trainer(valid({ email }))).toThrow(
-        'O e-mail do treinador é obrigatório.',
-      );
-    },
-  );
+  it.each(['', ' ', '\t'])('rejeita email em branco (%p)', (email) => {
+    expect(() => new Trainer(valid({ email }))).toThrow('O e-mail do treinador é obrigatório.');
+  });
 
-  it.each(['', ' ', '\t'])(
-    'rejeita cidade em branco (%p)',
-    (city) => {
-      expect(() => new Trainer(valid({ city }))).toThrow(
-        'A cidade do treinador é obrigatória.',
-      );
-    },
-  );
+  it.each(['', ' ', '\t'])('rejeita cidade em branco (%p)', (city) => {
+    expect(() => new Trainer(valid({ city }))).toThrow('A cidade do treinador é obrigatória.');
+  });
 
-  it.each(['', ' ', '\t'])(
-    'rejeita hash em branco (%p)',
-    (passwordHash) => {
-      expect(() => new Trainer(valid({ passwordHash }))).toThrow(
-        'A senha do treinador é obrigatória.',
-      );
-    },
-  );
+  it.each(['', ' ', '\t'])('rejeita hash em branco (%p)', (passwordHash) => {
+    expect(() => new Trainer(valid({ passwordHash }))).toThrow(
+      'A senha do treinador é obrigatória.',
+    );
+  });
 
   it('aceita papel de líder de ginásio', () => {
-    const trainer = new Trainer(
-      valid({ role: 'GYM_LEADER' }),
-    );
+    const trainer = new Trainer(valid({ role: 'GYM_LEADER' }));
 
     expect(trainer.role).toBe('GYM_LEADER');
   });

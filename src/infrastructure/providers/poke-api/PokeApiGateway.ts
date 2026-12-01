@@ -2,10 +2,7 @@ import axios from 'axios';
 
 import { NotFoundError } from '@domain/errors/not-found.error';
 import { AppError } from '@domain/errors/app.error';
-import {
-  IPokeApiGateway,
-  PokeApiPokemonData,
-} from '@domain/gateways/poke-api-gateway';
+import { IPokeApiGateway, PokeApiPokemonData } from '@domain/gateways/poke-api-gateway';
 
 interface PokeApiResponse {
   name: string;
@@ -26,10 +23,12 @@ interface PokeApiResponse {
 }
 
 export class PokeApiGateway implements IPokeApiGateway {
+  constructor(private readonly baseUrl = 'https://pokeapi.co/api/v2') {}
+
   async findByName(name: string): Promise<PokeApiPokemonData> {
     try {
       const response = await axios.get<PokeApiResponse>(
-        `https://pokeapi.co/api/v2/pokemon/${name.toLowerCase()}`,
+        `${this.baseUrl.replace(/\/+$/, '')}/pokemon/${name.toLowerCase()}`,
         {
           timeout: 3000,
         },
@@ -37,14 +36,11 @@ export class PokeApiGateway implements IPokeApiGateway {
 
       const data = response.data;
 
-      const hp =
-        data.stats.find((item) => item.stat.name === 'hp')?.base_stat ?? 0;
+      const hp = data.stats.find((item) => item.stat.name === 'hp')?.base_stat ?? 0;
 
-      const attack =
-        data.stats.find((item) => item.stat.name === 'attack')?.base_stat ?? 0;
+      const attack = data.stats.find((item) => item.stat.name === 'attack')?.base_stat ?? 0;
 
-      const defense =
-        data.stats.find((item) => item.stat.name === 'defense')?.base_stat ?? 0;
+      const defense = data.stats.find((item) => item.stat.name === 'defense')?.base_stat ?? 0;
 
       const types = data.types.map((item) => item.type.name);
 

@@ -64,6 +64,25 @@ export class TrainerController {
     });
   }
 
+  async teamMe(req: Request, res: Response): Promise<Response> {
+    const team = await this.getTrainerTeamUseCase.execute({
+      trainerId: req.user.id,
+    });
+
+    return res.status(200).json({
+      data: team.map((pokemon) => ({
+        id: pokemon.id,
+        name: pokemon.name,
+        image: pokemon.image,
+        hp: pokemon.hp,
+        attack: pokemon.attack,
+        defense: pokemon.defense,
+        types: pokemon.types,
+        trainerId: pokemon.trainerId,
+      })),
+    });
+  }
+
   async delete(req: Request, res: Response): Promise<Response> {
     const trainerId = String(req.params.trainerId);
 
@@ -102,6 +121,7 @@ export class TrainerController {
 
     await this.releasePokemonUseCase.execute({
       trainerId,
+      currentUserRole: req.user.role,
       captureId,
     });
 
@@ -113,6 +133,7 @@ export class TrainerController {
     const { role } = req.body;
 
     const trainer = await this.updateTrainerRoleUseCase.execute({
+      actorId: req.user.id,
       trainerId,
       role,
     });

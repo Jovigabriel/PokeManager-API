@@ -1,10 +1,4 @@
-
-import {
-  beforeEach,
-  describe,
-  expect,
-  it,
-} from '@jest/globals';
+import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { CapturePokemonUseCase } from '@application/use-cases/capturePokemon';
 import { CreateTrainerUseCase } from '@application/use-cases/createTrainer';
@@ -30,9 +24,7 @@ describe('GetTrainerTeamUseCase', () => {
 
     const pokeApiGateway = new FakePokeApiGateway();
 
-    const createTrainerUseCase = new CreateTrainerUseCase(
-      trainerRepository,
-    );
+    const createTrainerUseCase = new CreateTrainerUseCase(trainerRepository);
 
     const trainer = await createTrainerUseCase.execute({
       name: 'Ash Ketchum',
@@ -43,10 +35,7 @@ describe('GetTrainerTeamUseCase', () => {
 
     trainerId = trainer.id;
 
-    getTrainerTeamUseCase = new GetTrainerTeamUseCase(
-      trainerRepository,
-      pokemonRepository,
-    );
+    getTrainerTeamUseCase = new GetTrainerTeamUseCase(trainerRepository, pokemonRepository);
 
     capturePokemonUseCase = new CapturePokemonUseCase(
       trainerRepository,
@@ -85,9 +74,7 @@ describe('GetTrainerTeamUseCase', () => {
     expect(names).toContain('pikachu');
     expect(names).toContain('bulbasaur');
 
-    expect(
-      team.every((pokemon) => pokemon.trainerId === trainerId),
-    ).toBe(true);
+    expect(team.every((pokemon) => pokemon.trainerId === trainerId)).toBe(true);
   });
 
   it('não deve consultar o time de um treinador inexistente', async () => {

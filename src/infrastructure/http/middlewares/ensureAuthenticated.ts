@@ -7,11 +7,7 @@ import { revokedTokenService } from '@infrastructure/security/revoked-token.serv
 
 const tokenProvider = new JwtTokenProvider();
 
-export function ensureAuthenticated(
-  req: Request,
-  _res: Response,
-  next: NextFunction,
-): void {
+export function ensureAuthenticated(req: Request, _res: Response, next: NextFunction): void {
   const authorizationHeader = req.headers.authorization;
 
   if (!authorizationHeader) {

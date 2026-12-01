@@ -2,7 +2,6 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import pinoHttp from 'pino-http';
 
-import { prisma } from '@infrastructure/database/prisma/prisma';
 import { errorHandler } from '@infrastructure/http/middlewares/errorHandler';
 import {
   corsMiddleware,
@@ -10,7 +9,9 @@ import {
   helmetMiddleware,
 } from '@infrastructure/http/middlewares/security';
 
+import { adminRoutes } from '@infrastructure/http/routes/admin.routes';
 import { authRoutes } from '@infrastructure/http/routes/auth.routes';
+import { healthRoutes } from '@infrastructure/http/routes/health-routes';
 import { meRoutes } from '@infrastructure/http/routes/me.routes';
 import { pokedexRoutes } from '@infrastructure/http/routes/pokedex.routes';
 import { pokemonRoutes } from '@infrastructure/http/routes/pokemon.routes';
@@ -44,12 +45,16 @@ app.use(
   }),
 );
 
-// 3. Middlewares gerais
-app.use(express.json());
-app.use(cookieParser());
+// Healthcheck independente do rate limiter
+app.use(healthRoutes);
 
-// 4. Rate limiter global
+// 3. Rate limiter global
 app.use('/api', globalRateLimiter);
+
+// 4. Middlewares gerais
+app.use(express.json({ limit: '10kb' }));
+app.use(express.urlencoded({ extended: false, limit: '10kb' }));
+app.use(cookieParser());
 
 // 5. Rota principal
 app.get('/', (_req, res) => {
@@ -58,39 +63,18 @@ app.get('/', (_req, res) => {
   });
 });
 
-// 6. Health check com verificação do PostgreSQL
-app.get('/health', async (_req, res) => {
-  try {
-    await prisma.$queryRaw`SELECT 1`;
-
-    return res.status(200).json({
-      status: 'ok',
-      database: 'connected',
-    });
-  } catch (error) {
-    logger.error(
-      { err: error },
-      'Falha na verificação de saúde do PostgreSQL.',
-    );
-
-    return res.status(503).json({
-      status: 'error',
-      database: 'disconnected',
-    });
-  }
-});
-
-// 7. Swagger
+// 6. Swagger
 setupSwagger(app);
 
-// 8. Rotas
+// 7. Rotas
 app.use('/api/v1/pokemons', pokemonRoutes);
 app.use('/api/v1/pokedex', pokedexRoutes);
 app.use('/api/v1/trainers', trainerRoutes);
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/me', meRoutes);
 
-// 9. Middleware global de erros
+// 8. Middleware global de erros
 app.use(errorHandler);
 
 export { app };

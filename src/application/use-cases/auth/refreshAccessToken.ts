@@ -18,11 +18,8 @@ export class RefreshAccessTokenUseCase {
     private tokenProvider: ITokenProvider,
   ) {}
 
-  async execute(
-    currentRefreshToken: string,
-  ): Promise<RefreshAccessTokenOutput> {
-    const storedRefreshToken =
-      await this.refreshTokenRepository.findByToken(currentRefreshToken);
+  async execute(currentRefreshToken: string): Promise<RefreshAccessTokenOutput> {
+    const storedRefreshToken = await this.refreshTokenRepository.findByToken(currentRefreshToken);
 
     if (!storedRefreshToken) {
       throw new UnauthorizedError('Refresh token inválido.');
@@ -34,9 +31,7 @@ export class RefreshAccessTokenUseCase {
       throw new UnauthorizedError('Refresh token expirado.');
     }
 
-    const trainer = await this.trainerRepository.findById(
-      storedRefreshToken.trainerId,
-    );
+    const trainer = await this.trainerRepository.findById(storedRefreshToken.trainerId);
 
     if (!trainer) {
       await this.refreshTokenRepository.deleteByToken(currentRefreshToken);

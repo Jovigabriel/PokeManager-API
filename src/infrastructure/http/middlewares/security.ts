@@ -9,6 +9,7 @@ export const helmetMiddleware = helmet();
 export const corsMiddleware = cors({
   origin: env.CORS_ORIGIN,
   credentials: true,
+  allowedHeaders: ['Content-Type', 'Authorization'],
 });
 
 export const globalRateLimiter = rateLimit({
@@ -24,8 +25,8 @@ export const globalRateLimiter = rateLimit({
 });
 
 export const authRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
+  windowMs: 5 * 60 * 1000,
+  limit: 5,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: {

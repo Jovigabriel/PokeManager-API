@@ -1,4 +1,3 @@
-
 import { randomUUID } from 'node:crypto';
 
 import {
@@ -6,9 +5,7 @@ import {
   RefreshTokenData,
 } from '@domain/repositories/refresh-token-repository';
 
-export class InMemoryRefreshTokenRepository
-  implements IRefreshTokenRepository
-{
+export class InMemoryRefreshTokenRepository implements IRefreshTokenRepository {
   public tokens: RefreshTokenData[] = [];
 
   async create(data: {
@@ -34,8 +31,6 @@ export class InMemoryRefreshTokenRepository
   }
 
   async deleteByToken(token: string): Promise<void> {
-    this.tokens = this.tokens.filter(
-      (item) => item.token !== token,
-    );
+    this.tokens = this.tokens.filter((item) => item.token !== token);
   }
 }

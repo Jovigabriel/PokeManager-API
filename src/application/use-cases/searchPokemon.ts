@@ -1,7 +1,4 @@
-import {
-  IPokeApiGateway,
-  PokeApiPokemonData,
-} from '@domain/gateways/poke-api-gateway';
+import { IPokeApiGateway, PokeApiPokemonData } from '@domain/gateways/poke-api-gateway';
 
 interface SearchPokemonInput {
   name: string;

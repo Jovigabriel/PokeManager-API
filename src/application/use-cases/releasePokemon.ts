@@ -4,24 +4,22 @@ import { IPokemonRepository } from '@domain/repositories/pokemon-repository';
 
 interface ReleasePokemonInput {
   trainerId: string;
+  currentUserRole: 'TRAINER' | 'GYM_LEADER' | 'ADMIN';
   captureId: string;
 }
 
 export class ReleasePokemonUseCase {
   constructor(private pokemonRepository: IPokemonRepository) {}
 
-  async execute({ trainerId, captureId }: ReleasePokemonInput): Promise<void> {
+  async execute({ trainerId, currentUserRole, captureId }: ReleasePokemonInput): Promise<void> {
     const pokemon = await this.pokemonRepository.findById(captureId);
 
     if (!pokemon) {
       throw new NotFoundError('Pokémon não encontrado.');
     }
 
-    if (pokemon.trainerId !== trainerId) {
-      throw new AppError(
-        'Você não pode liberar um Pokémon que não pertence ao seu time.',
-        403,
-      );
+    if (currentUserRole !== 'ADMIN' && pokemon.trainerId !== trainerId) {
+      throw new AppError('Você não pode liberar um Pokémon que não pertence ao seu time.', 403);
     }
 
     await this.pokemonRepository.delete(captureId);

@@ -1,8 +1,7 @@
-
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { CreateTrainerUseCase } from '@application/use-cases/createTrainer';
-import { AppError } from '@domain/errors/app.error';
+import { ConflictError } from '@domain/errors/conflict.error';
 
 import { InMemoryTrainerRepository } from '../mocks/in-memory-trainer-repository';
 
@@ -51,7 +50,7 @@ describe('CreateTrainerUseCase', () => {
         city: 'Cerulean',
         passwordHash: 'outro-hash',
       }),
-    ).rejects.toBeInstanceOf(AppError);
+    ).rejects.toBeInstanceOf(ConflictError);
 
     expect(trainerRepository.trainers).toHaveLength(1);
   });

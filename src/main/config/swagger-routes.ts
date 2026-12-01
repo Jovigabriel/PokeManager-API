@@ -438,6 +438,30 @@ swaggerRoutes.post('/api/v1/auth/logout', (_req, _res) => {
    ME / TIME AUTENTICADO
 ========================================================= */
 
+swaggerRoutes.get('/api/v1/me/team', (_req, _res) => {
+  /*
+    #swagger.tags = ['Trainers']
+    #swagger.summary = 'Consultar o próprio time pelo JWT'
+    #swagger.description = 'Lista os Pokémon do treinador autenticado sem precisar informar seu ID.'
+    #swagger.security = [{ "bearerAuth": [] }]
+    #swagger.responses[200] = {
+      description: 'Time do treinador autenticado',
+      content: {
+        'application/json': {
+          schema: {
+            type: 'object',
+            properties: {
+              data: { type: 'array', items: { $ref: '#/components/schemas/Pokemon' } }
+            }
+          }
+        }
+      }
+    }
+    #swagger.responses[401] = { description: 'JWT ausente ou inválido' }
+    #swagger.responses[404] = { description: 'Treinador não encontrado' }
+  */
+});
+
 swaggerRoutes.post('/api/v1/me/team/catch', (_req, _res) => {
   /*
     #swagger.tags = ['Trainers']
@@ -603,7 +627,7 @@ swaggerRoutes.patch('/api/v1/trainers/:id/role', (_req, _res) => {
   /*
     #swagger.tags = ['Trainers']
     #swagger.summary = 'Alterar role do treinador'
-    #swagger.description = 'Altera a role de um treinador. Apenas GYM_LEADER ou ADMIN podem acessar este endpoint.'
+    #swagger.description = 'Altera a role de um treinador. Apenas ADMIN pode acessar este endpoint.'
 
     #swagger.security = [{
       "bearerAuth": []
@@ -688,3 +712,86 @@ swaggerRoutes.delete('/api/v1/trainers/:trainerId', (_req, _res) => {
 });
 
 export { swaggerRoutes };
+
+/* =========================================================
+   ADMIN - TRAINERS
+========================================================= */
+
+swaggerRoutes.get('/api/v1/admin/trainers', (_req, _res) => {
+  /*
+    #swagger.tags = ['Admin']
+    #swagger.summary = 'Listar treinadores (somente ADMIN)'
+    #swagger.description = 'Consulta paginada dos treinadores cadastrados. Retorna somente id, name, email, city e role. Exige JWT com perfil ADMIN.'
+    #swagger.security = [{ "bearerAuth": [] }]
+
+    #swagger.parameters['page'] = {
+      in: 'query',
+      description: 'Página (inteiro positivo, padrão 1)',
+      required: false,
+      type: 'integer',
+      example: 1
+    }
+
+    #swagger.parameters['limit'] = {
+      in: 'query',
+      description: 'Itens por página (1 a 50, padrão 10)',
+      required: false,
+      type: 'integer',
+      example: 10
+    }
+
+    #swagger.responses[200] = {
+      description: 'Lista de treinadores e metadados de paginação',
+      content: {
+        'application/json': {
+          schema: {
+            type: 'object',
+            properties: {
+              data: { type: 'array', items: { $ref: '#/components/schemas/Trainer' } },
+              meta: {
+                type: 'object',
+                properties: {
+                  page: { type: 'integer', example: 1 },
+                  limit: { type: 'integer', example: 10 },
+                  total: { type: 'integer', example: 2 }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    #swagger.responses[400] = { description: 'Parâmetros de paginação inválidos' }
+    #swagger.responses[401] = { description: 'JWT ausente ou inválido' }
+    #swagger.responses[403] = { description: 'Somente ADMIN pode acessar' }
+  */
+});
+
+swaggerRoutes.get('/api/v1/admin/stats', (_req, _res) => {
+  /*
+    #swagger.tags = ['Admin']
+    #swagger.summary = 'Consultar estatísticas administrativas (somente ADMIN)'
+    #swagger.description = 'Contagens de contas por perfil, Pokémon registrados e Pokémon atualmente associados a treinadores. Não representa histórico de capturas.'
+    #swagger.security = [{ "bearerAuth": [] }]
+    #swagger.responses[200] = {
+      description: 'Estatísticas administrativas',
+      content: {
+        'application/json': {
+          schema: {
+            type: 'object',
+            properties: {
+              totalAccounts: { type: 'integer', example: 25 },
+              totalTrainers: { type: 'integer', example: 18 },
+              totalGymLeaders: { type: 'integer', example: 5 },
+              totalAdmins: { type: 'integer', example: 2 },
+              totalPokemons: { type: 'integer', example: 72 },
+              totalCapturedPokemons: { type: 'integer', example: 65 }
+            }
+          }
+        }
+      }
+    }
+    #swagger.responses[401] = { description: 'JWT ausente ou inválido' }
+    #swagger.responses[403] = { description: 'Somente ADMIN pode acessar' }
+  */
+});
